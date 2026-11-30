@@ -134,7 +134,7 @@ export function App() {
       <FocusLink targetId="main">Zum Inhalt springen</FocusLink>
       <header className="site-header">
         <div className="site-header-inner">
-          <a className="brand" href={link.learn()} aria-label="geres – zur Kursübersicht">
+          <a className="brand" href={link.learn()} title="Zur Kursübersicht">
             <span className="brand-mark" aria-hidden="true">g</span>
             <span className="brand-name">geres</span>
           </a>

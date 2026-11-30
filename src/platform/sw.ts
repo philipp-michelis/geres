@@ -28,7 +28,20 @@ export async function registerServiceWorker(hooks: ServiceWorkerHooks): Promise<
       onNeedRefresh: () => hooks.onUpdateReady(),
       onRegisterError: (error) => hooks.onError(error),
     });
-    return { supported: true, applyUpdate: () => update(true) };
+    return {
+      supported: true,
+      applyUpdate: async () => {
+        // workbox-window lädt nur neu, wenn die Seite schon beim Laden kontrolliert war. Damit auch eine seit der
+        // Erstinstallation offene Seite nach der Bestätigung die neue Version bekommt, laden wir bei der
+        // Übernahme durch den neuen Service Worker selbst neu – registriert erst NACH der Bestätigung.
+        const reloadOnce = () => {
+          navigator.serviceWorker.removeEventListener('controllerchange', reloadOnce);
+          window.location.reload();
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+        await update(true);
+      },
+    };
   } catch (error) {
     hooks.onError(error);
     return { supported: false, applyUpdate: async () => undefined };

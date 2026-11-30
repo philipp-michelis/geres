@@ -41,6 +41,8 @@ export interface OfflineState {
 
 export interface AppState {
   phase: 'loading' | 'ready';
+  /** Aktuelle Zeit laut Uhr des Stores (bei jeder Änderung und im Minutentakt aktualisiert) – Grundlage für „fällig“. */
+  now: number;
   storage: { kind: 'indexeddb' | 'memory'; degradedReason: string | null; skipped: number };
   /** Vollständiger Lernstand inklusive Datensätzen mit im Kurs unbekannten IDs (bleiben für den Export erhalten). */
   data: LearningData;
@@ -89,6 +91,7 @@ export class LearningStore {
     const empty = emptyLearningData();
     this.state = {
       phase: 'loading',
+      now: deps.clock().now,
       storage: { kind: deps.repo.kind, degradedReason: deps.degradedReason ?? null, skipped: 0 },
       data: empty,
       known: empty,
@@ -116,7 +119,13 @@ export class LearningStore {
 
   private setData(data: LearningData): void {
     const { known, unmapped } = partitionData(data, this.index.contentIndex);
-    this.set({ data, known, unmapped });
+    this.set({ data, known, unmapped, now: this.clock().now });
+  }
+
+  /** Aktualisiert die Zeit für Anzeigen (z. B. nach einer Minute oder wenn der Tab wieder sichtbar wird). */
+  refreshNow(): void {
+    const now = this.clock().now;
+    if (now !== this.state.now) this.set({ now });
   }
 
   // ------------------------------------------------------------ Start

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { findLocalSpanishVoice, isSpeechSupported } from '../../platform/tts.ts';
 import { getStorageStatus, requestPersistence, type StorageStatus } from '../../platform/persist.ts';
 import { useAppState, useCourse, useStore } from '../../app/StoreContext.tsx';
-import { APP_VERSION } from '../../app/version.ts';
+import { APP_VERSION, BUILD_MARK } from '../../app/version.ts';
 import { EditorialNote } from '../../ui/EditorialNote.tsx';
 
 function mb(n?: number): string {
@@ -100,7 +100,7 @@ export function SettingsPanel() {
       <section aria-labelledby="st-about">
         <h2 id="st-about">Über geres</h2>
         <ul className="plain">
-          <li>App-Version {APP_VERSION} · Kursinhalt {index.course.contentVersion}</li>
+          <li data-testid="version-info">App-Version {APP_VERSION} · Kursinhalt {index.course.contentVersion}{BUILD_MARK ? ` · Build ${BUILD_MARK}` : ''}</li>
           <li>Kein Konto, kein Tracking, keine externen Dienste im Lernkern. Alles bleibt auf deinem Gerät, solange du nichts exportierst.</li>
           <li>Der Kurs ist ein <strong>A1-Einstiegsmodul mit vier Lektionen</strong> – kein vollständiger A1-Kurs und kein Sprachzertifikat.</li>
           <li>Europäisches Spanisch ist der redaktionelle Ausgangspunkt; andere Standardvarianten gelten nicht als falsch.</li>

@@ -8,6 +8,8 @@ const base = process.env.GERES_BASE ?? '/geres/';
 
 export default defineConfig({
   base,
+  // Unterscheidbare Builds für den Update-Test (leer im Normalfall).
+  define: { __BUILD_MARK__: JSON.stringify(process.env.GERES_BUILD_MARK ?? '') },
   plugins: [
     react(),
     VitePWA({
@@ -35,14 +37,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
+        // Eine neue Version wartet (skipWaiting: false), bis die Nutzerin bestätigt. Danach übernimmt sie die Seite
+        // (clientsClaim), damit workbox-window neu lädt. Vor der Bestätigung ändert sich nichts.
         skipWaiting: false,
-        clientsClaim: false,
+        clientsClaim: true,
       },
     }),
   ],
   build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700 },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/unit/**/*.test.ts'],
   },
 });

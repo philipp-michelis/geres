@@ -29,6 +29,11 @@ async function start() {
 
   const store = new LearningStore({ repo, index: courseIndex, clock: systemClock, appVersion: APP_VERSION, degradedReason });
   await store.init();
+  // Zeit für „fällig“ aktuell halten: im Minutentakt und wenn der Tab wieder sichtbar wird.
+  window.setInterval(() => store.refreshNow(), 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') store.refreshNow();
+  });
 
   const root = document.getElementById('root');
   if (!root) throw new Error('Wurzelelement fehlt');

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { CardState } from '../domain/learning-types.ts';
 import type { ExerciseMeta } from '../domain/progress.ts';
 import { useAppState, useCourse } from '../app/StoreContext.tsx';
@@ -25,12 +25,7 @@ export function useExerciseMeta(ids: readonly string[]): ExerciseMeta[] {
   );
 }
 
-/** Aktuelle Zeit für Anzeigen (z. B. „fällig“); aktualisiert sich jede Minute. Die Domäne selbst liest nie die Uhr. */
+/** Aktuelle Zeit für Anzeigen (z. B. „fällig“) – vom Store geführt, damit die Ansicht rein bleibt. */
 export function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
+  return useAppState().now;
 }
