@@ -31,3 +31,11 @@ html = html.replace(/<link rel="icon"[^>]*>/, `<link rel="icon" type="image/svg+
 if (/src="\.\/assets|href="\.\/assets/.test(html)) throw new Error('Es verweisen noch externe Assets.');
 writeFileSync(join(out, 'geres-vorschau.html'), html);
 console.log(`geschrieben: ${out}/geres-vorschau.html (${(html.length / 1024).toFixed(0)} KB)`);
+
+// Fragment ohne <html>/<head>/<body> (Artifact-Seiten werden beim Veröffentlichen selbst umhüllt).
+const style = html.match(/<style>[\s\S]*?<\/style>/)?.[0];
+const script = html.match(/<script type="module">[\s\S]*<\/script>/)?.[0];
+if (!style || !script) throw new Error('Stil oder Skript nicht gefunden.');
+const fragment = `<title>geres Vorschau</title>\n${style}\n<div id="root"></div>\n${script}\n`;
+writeFileSync(join(out, 'geres-vorschau-fragment.html'), fragment);
+console.log(`geschrieben: ${out}/geres-vorschau-fragment.html (${(fragment.length / 1024).toFixed(0)} KB)`);

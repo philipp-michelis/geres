@@ -10,6 +10,7 @@ import { PageHeader } from '../ui/PageHeader.tsx';
 import { areaOf, link, type AreaKey, type Route } from './router.ts';
 import { useAppState, useStore } from './StoreContext.tsx';
 import { applyUpdate } from './updates.ts';
+import { IS_PREVIEW } from './version.ts';
 import { useHash, useRoute } from './useRoute.ts';
 
 const NAV: { key: AreaKey; label: string; href: string }[] = [
@@ -46,6 +47,11 @@ function Banners() {
 
   return (
     <div className="banners">
+      {IS_PREVIEW ? (
+        <div className="banner banner-info" role="note" data-testid="preview-banner">
+          <strong>Vorschau-Version.</strong> Zum Ausprobieren der Oberfläche. Hier gibt es keinen Offline-Betrieb, und Datei-Downloads (Export) können vom Browserfenster blockiert werden. Ob dein Stand gespeichert wird, zeigt der Hinweis „Gespeichert um …“ bzw. ein Warnbanner.
+        </div>
+      ) : null}
       {storage.degradedReason ? (
         <div className="banner banner-warn" role="alert">
           <strong>Dein Lernstand wird nicht dauerhaft gespeichert.</strong> {storage.degradedReason} Du kannst trotzdem lernen, aber ohne Export geht alles beim Schließen verloren.{' '}

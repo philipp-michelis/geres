@@ -9,7 +9,11 @@ const base = process.env.GERES_BASE ?? '/geres/';
 export default defineConfig({
   base,
   // Unterscheidbare Builds für den Update-Test (leer im Normalfall).
-  define: { __BUILD_MARK__: JSON.stringify(process.env.GERES_BUILD_MARK ?? '') },
+  define: {
+    __BUILD_MARK__: JSON.stringify(process.env.GERES_BUILD_MARK ?? ''),
+    // true nur im Einzeldatei-Vorschaubuild (npm run build:preview)
+    __PREVIEW__: JSON.stringify(process.env.GERES_PREVIEW === '1'),
+  },
   plugins: [
     react(),
     VitePWA({

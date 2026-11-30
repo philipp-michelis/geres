@@ -3,6 +3,7 @@ import type { BackupError, BackupPreview } from '../../domain/backup.ts';
 import type { ImportPlan } from '../../platform/backup-service.ts';
 import { downloadTextFile, readFileAsText } from '../../platform/files.ts';
 import { useAppState, useStore } from '../../app/StoreContext.tsx';
+import { IS_PREVIEW } from '../../app/version.ts';
 
 function when(ts: number): string {
   return new Date(ts).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
@@ -46,7 +47,11 @@ export function BackupPanel() {
     const { json, filename } = store.exportBackup();
     downloadTextFile(filename, json);
     await store.noteExported();
-    setExportMsg(`Die Datei «${filename}» wurde erzeugt und zum Download angeboten. Prüfe, dass sie in deinem Download-Ordner liegt, und bewahre sie sicher auf.`);
+    setExportMsg(
+      IS_PREVIEW
+        ? `Die Datei «${filename}» wurde erzeugt. In dieser Vorschau kann das Browserfenster den Download blockieren – prüfe, ob eine Datei angekommen ist. Verlass dich für eine echte Sicherung auf die installierte oder lokal gestartete App.`
+        : `Die Datei «${filename}» wurde erzeugt und zum Download angeboten. Prüfe, dass sie in deinem Download-Ordner liegt, und bewahre sie sicher auf.`,
+    );
   }
 
   async function onFile(file: File | undefined) {
