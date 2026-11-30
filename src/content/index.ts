@@ -43,12 +43,16 @@ export const course: Course = {
   exercises: [...exercisesL01, ...exercisesL02, ...exercisesL03, ...exercisesL04],
   lexicalAllowlist: [
     {
-      tokens: ['lukas', 'marta', 'elena', 'ana', 'madrid', 'valencia', 'berlín', 'hamburgo', 'a', 'b'],
-      reason: 'Eigennamen der Figuren und Orte sowie die Buchstaben A und B (Zimmeranzeigen A und B).',
+      tokens: ['lukas', 'marta', 'elena', 'ana', 'madrid', 'valencia', 'berlín', 'hamburgo'],
+      reason: 'Eigennamen der Figuren und Orte. (Die Etiketten „Habitación A/B“ werden gesondert ausgenommen.)',
     },
     {
-      tokens: ['ustedes', 'tu', 'si', 'mi', 'que', 'esta', 'día'],
-      reason: 'Wörter, die ausschließlich im Grammatikartikel erklärt werden (ustedes, día) oder als Kontrastwörter in Akzentwarnungen vorkommen (tu, si, mi, que, esta).',
+      tokens: ['ustedes', 'día'],
+      reason: 'Wörter, die ausschließlich im Grammatikartikel erklärt werden (Varietätenhinweis bzw. Genus-Ausnahme), nicht aktiv geübt.',
+    },
+    {
+      tokens: ['tu', 'si', 'mi', 'que', 'esta', 'el', 'bueno'],
+      reason: 'Kontrastwörter in Akzentwarnungen (tu, si, mi, que, esta, el) und ein Variantenhinweis (bueno); sie werden genannt, nicht aktiv geübt.',
     },
   ],
 };

@@ -106,7 +106,7 @@ export function TextReader({ text }: { text: TextDoc }) {
         {selected && entries.length === 0 ? (
           <p>
             <span lang="es" className="es">{selected}</span>:{' '}
-            {/^\d/.test(selected) ? 'Zahl – kein Glossareintrag nötig.' : allow.has(selected) ? 'Eigenname oder Buchstabe – kein Glossareintrag nötig.' : 'Kein Glossareintrag vorhanden.'}
+            {/^\d/.test(selected) ? 'Zahl – kein Glossareintrag nötig.' : /^[ab]$/.test(selected) ? 'Buchstabe als Etikett der Anzeige (Zimmer A oder B) – kein Glossareintrag nötig.' : allow.has(selected) ? 'Eigenname oder Buchstabe – kein Glossareintrag nötig.' : 'Kein Glossareintrag vorhanden.'}
           </p>
         ) : null}
         {entries.map((v) => {

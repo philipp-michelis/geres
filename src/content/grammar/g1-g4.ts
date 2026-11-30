@@ -54,7 +54,7 @@ export const grammarSer: GrammarArticle = {
     },
     {
       type: 'p',
-      text: 'Für „ihr“ sagt man in Spanien {es|vosotros}, in Lateinamerika {es|ustedes} (das dort auch „Sie“ in der Mehrzahl ist). Beides ist Standardsprache; geres arbeitet zunächst mit dem europäischen Spanisch.',
+      text: '{es|ustedes} ist überall die höfliche Mehrzahl („Sie“). Für „ihr“ sagt man in Spanien {es|vosotros}; in Lateinamerika ersetzt {es|ustedes} zusätzlich {es|vosotros}. Beides ist Standardsprache; geres arbeitet zunächst mit dem europäischen Spanisch.',
     },
     {
       type: 'rule',
@@ -123,7 +123,7 @@ export const grammarFragen: GrammarArticle = {
       items: [
         { es: 'No soy de Berlín.', de: 'Ich bin nicht aus Berlin.' },
         { es: 'Hoy no trabajo.', de: 'Heute arbeite ich nicht.' },
-        { es: 'A las ocho no estudio.', de: 'Um acht lerne ich nicht.' },
+        { es: 'Por la tarde no trabajo.', de: 'Nachmittags arbeite ich nicht.' },
       ],
     },
     { type: 'p', text: 'Weitere Verneinungswörter folgen in späteren Lektionen.' },
@@ -164,6 +164,7 @@ export const grammarArtikel: GrammarArticle = {
         { es: 'la mesa', de: 'der Tisch', note: 'weiblich – im Deutschen männlich' },
         { es: 'la cama', de: 'das Bett', note: 'weiblich – im Deutschen sächlich' },
         { es: 'el baño', de: 'das Bad', note: 'männlich – im Deutschen sächlich' },
+        { es: 'la habitación', de: 'das Zimmer', note: 'weiblich – im Deutschen sächlich' },
       ],
     },
     {
@@ -174,7 +175,7 @@ export const grammarArtikel: GrammarArticle = {
     {
       type: 'rule',
       title: 'Bestimmt oder unbestimmt?',
-      text: 'Etwas Neues oder Unbestimmtes bekommt den unbestimmten Artikel: {es|Hay una cama.} Etwas Bestimmtes, schon Bekanntes bekommt den bestimmten Artikel: {es|La cama es grande.} Berufe stehen nach {es|ser} ohne Artikel ({es|Soy profesora.}), Ländernamen meist ebenfalls ({es|Soy de España.}).',
+      text: 'Etwas Neues oder Unbestimmtes bekommt den unbestimmten Artikel: {es|Hay una cama.} Etwas Bestimmtes, schon Bekanntes bekommt den bestimmten Artikel: {es|La cama es grande.} Berufe stehen nach {es|ser} ohne Artikel ({es|Soy profesora.}), Ländernamen meist ebenfalls ({es|Soy de España.}). Auch bei Allgemeinem steht im Spanischen der bestimmte Artikel, obwohl das Deutsche keinen hat; dazu mehr in Lektion 4.',
     },
   ],
 };
@@ -232,7 +233,7 @@ export const grammarPlural: GrammarArticle = {
     {
       type: 'rule',
       title: 'Nationalitäten auf Konsonant',
-      text: 'Bei {es|alemán} und {es|español} kommt für die weibliche Form ein {es|-a} dazu, und der Akzent entfällt: {es|alemán} → {es|alemana}, {es|español} → {es|española}. Der Plural bildet sich mit {es|-es}: {es|alemanes}.',
+      text: 'Bei Nationalitäten auf Konsonant kommt für die weibliche Form ein {es|-a} dazu, der Plural bildet sich mit {es|-es}. Bei {es|alemán} entfällt dabei der Akzent: {es|alemán} → {es|alemana} / {es|alemanes}. {es|español} hat keinen Akzent: {es|español} → {es|española} / {es|españoles}; das ñ bleibt.',
     },
     {
       type: 'p',

@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { wordKeys } from '../domain/words.ts';
 import { courseIndex } from './index.ts';
 import { entryOccursIn, lookupInText, wordsInText } from './glossary.ts';
+import { stripAnnouncementLabels } from './validate.ts';
 
-const keysOf = (textId: string) => courseIndex.textById.get(textId)!.blocks.flatMap((b) => wordKeys(b.es));
+const keysOf = (textId: string) => courseIndex.textById.get(textId)!.blocks.flatMap((b) => wordKeys(stripAnnouncementLabels(b.es)));
 
 describe('Glossar im Text', () => {
   it('zeigt in Lektion 1 keine Einträge aus späteren Lektionen', () => {

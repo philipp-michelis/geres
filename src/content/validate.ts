@@ -45,6 +45,14 @@ function lessonNumber(course: Course, id: string): number {
   return course.lessons.find((l) => l.id === id)?.number ?? Number.POSITIVE_INFINITY;
 }
 
+/**
+ * „Habitación A“, „Habitaciones A y B“ benennen Anzeigen. Nur diese Etiketten werden von der Wortprüfung
+ * ausgenommen – nicht die Präposition `a` (die in Lektion 2 noch nicht eingeführt ist).
+ */
+export function stripAnnouncementLabels(s: string): string {
+  return s.replace(/\b([Hh]abitaci(?:ón|ones))\s+[AB](?:\s+y\s+[AB])?(?![\p{L}])/gu, '$1');
+}
+
 export function validateCourse(course: Course, index: CourseIndex = buildIndex(course)): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -307,9 +315,10 @@ function checkLexicalProgression(course: Course, err: (m: string) => void): void
     }
     return k;
   };
+  const withoutLabels = stripAnnouncementLabels;
   const check = (lessonNo: number, where: string, text: string) => {
     const k = knownFor(lessonNo);
-    const unknown = [...new Set(wordKeys(text).filter((w) => !NUMERAL.test(w) && !k.has(w)))];
+    const unknown = [...new Set(wordKeys(withoutLabels(text)).filter((w) => !NUMERAL.test(w) && !k.has(w)))];
     if (unknown.length) err(`Lexik ${where} (Lektion ${lessonNo}): nicht eingeführte Wörter: ${unknown.join(', ')}`);
   };
   // Passagen mit Bindestrich zeigen Endungen oder Stamm+Endung ({es|-ar}, {es|habl-ar}) – das sind keine Wörter.
@@ -327,7 +336,12 @@ function checkLexicalProgression(course: Course, err: (m: string) => void): void
     });
     check(n, `Text ${t.id} Einleitung`, passages(t.intro));
   }
-  for (const v of course.vocab) check(lessonNumber(course, v.lessonId), `Vokabel ${v.id} Beispiel`, v.example.es);
+  for (const v of course.vocab) {
+    const n = lessonNumber(course, v.lessonId);
+    check(n, `Vokabel ${v.id} Beispiel`, v.example.es);
+    // Auch spanische Passagen im Gebrauchshinweis: Sie dürfen nichts verwenden, das noch nicht eingeführt ist.
+    check(n, `Vokabel ${v.id} Hinweis`, passages(v.context));
+  }
 
   for (const e of course.exercises) {
     const n = lessonNumber(course, e.lessonId);

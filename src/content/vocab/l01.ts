@@ -11,15 +11,15 @@ export const vocabL01 = [
   vocab(vocabId('saludos', 2), 1, {
     es: 'buenos días', de: 'guten Morgen', pos: 'wendung', acceptDe: ['guten Tag'],
     example: ['Buenos días, Marta.', 'Guten Morgen, Marta.'],
-    context: 'Wird bis etwa zum Mittag gesagt. Für den Nachmittag gibt es {es|buenas tardes} (kommt später).',
+    context: 'Wird bis etwa zum Mittag gesagt. Für den Nachmittag gibt es eine andere Grußformel (folgt später).',
   }),
   vocab(vocabId('saludos', 3), 1, {
-    es: 'mucho gusto', de: 'freut mich', pos: 'wendung', acceptDe: ['sehr erfreut', 'angenehm', 'freut mich sehr'],
+    es: 'mucho gusto', de: 'freut mich', pos: 'wendung', forms: ['mucho', 'gusto', 'encantado', 'encantada'], acceptDe: ['sehr erfreut', 'angenehm', 'freut mich sehr'],
     example: ['Mucho gusto, Lukas.', 'Freut mich, Lukas.'],
-    context: 'Beim Kennenlernen. Üblich ist auch {es|encantado} (Mann) bzw. {es|encantada} (Frau).',
+    context: 'Beim Kennenlernen. Ebenfalls gebräuchlich: {es|encantado} (Mann) bzw. {es|encantada} (Frau).',
   }),
   vocab(vocabId('saludos', 4), 1, {
-    es: 'me llamo', de: 'ich heiße', pos: 'wendung',
+    es: 'me llamo', de: 'ich heiße', pos: 'wendung', acceptDe: ['ich heisse'],
     example: ['Me llamo Marta.', 'Ich heiße Marta.'],
     context: 'Feste Wendung (wörtlich „ich nenne mich“). Die Form wird hier nur als Ganzes gelernt: {es|me llamo, te llamas, se llama}.',
   }),
@@ -30,7 +30,7 @@ export const vocabL01 = [
     context: 'Du-Form für Personen, die du duzt. Höflich fragt man {es|¿Cómo se llama usted?}.',
   }),
   vocab(vocabId('saludos', 6), 1, {
-    es: 'se llama', de: 'er heißt / sie heißt', pos: 'wendung', acceptDe: ['er heißt', 'sie heißt', 'er/sie heißt', 'sie heißt / er heißt'],
+    es: 'se llama', de: 'er heißt / sie heißt', pos: 'wendung', acceptDe: ['er heißt', 'sie heißt', 'er/sie heißt', 'sie heißt / er heißt', 'er heisst', 'sie heisst'],
     example: ['Ella se llama Elena.', 'Sie heißt Elena.'],
     context: 'Für eine dritte Person (er, sie) und für {es|usted}.',
   }),
@@ -64,7 +64,7 @@ export const vocabL01 = [
   vocab(vocabId('pronombres', 6), 1, {
     es: 'vosotros / vosotras', de: 'ihr', pos: 'pronomen', acceptEs: ['vosotros', 'vosotras'],
     example: ['Vosotros sois de España.', 'Ihr seid aus Spanien.'],
-    context: 'Informelles „ihr“ in Spanien. In Lateinamerika sagt man dafür {es|ustedes} – ebenfalls ein gültiger Standard.',
+    context: 'Informelles „ihr“ in Spanien. In Lateinamerika ersetzt {es|ustedes} (sonst die höfliche Mehrzahl) auch {es|vosotros} – ebenfalls ein gültiger Standard.',
     }),
   vocab(vocabId('pronombres', 7), 1, {
     es: 'ellos / ellas', de: 'sie (Mehrzahl)', pos: 'pronomen', acceptDe: ['sie', 'sie (plural)', 'sie mehrzahl'], acceptEs: ['ellos', 'ellas'],
@@ -81,7 +81,7 @@ export const vocabL01 = [
   vocab(vocabId('palabras', 1), 1, {
     es: 'y', de: 'und', pos: 'konjunktion',
     example: ['Lukas y Elena son estudiantes.', 'Lukas und Elena sind Studierende.'],
-    context: 'Vor einem Wort mit {es|i-} wird daraus {es|e} (später).',
+    context: 'Vor bestimmten Wörtern ändert sich die Form (später).',
   }),
   vocab(vocabId('palabras', 2), 1, {
     es: 'no', de: 'nein', pos: 'adverb', acceptDe: ['nicht', 'nein / nicht', 'nein, nicht'],
@@ -94,7 +94,7 @@ export const vocabL01 = [
     context: 'Mit Akzent! {es|si} ohne Akzent heißt „wenn/ob“.',
   }),
   vocab(vocabId('palabras', 4), 1, {
-    es: 'de', de: 'von', pos: 'praeposition', acceptDe: ['aus', 'von / aus', 'aus / von'],
+    es: 'de', de: 'aus / von', pos: 'praeposition', acceptDe: ['aus', 'von', 'von / aus'],
     example: ['Soy de Hamburgo.', 'Ich bin aus Hamburg.'],
     context: 'Herkunft ({es|soy de…}) und Zugehörigkeit.',
   }),
@@ -112,17 +112,17 @@ export const vocabL01 = [
   // Personen, Länder, Nationalitäten
   vocab(vocabId('personas', 1), 1, {
     es: 'profesor / profesora', de: 'Lehrer / Lehrerin', pos: 'nomen', gender: 'mf',
-    acceptDe: ['lehrer', 'lehrerin', 'lehrer/in', 'lehrer / lehrerin', 'lehrerin / lehrer', 'dozent', 'dozentin'],
-    acceptEs: ['profesor', 'profesora', 'profesor/profesora'],
+    acceptDe: ['lehrer', 'lehrerin', 'lehrer/in', 'lehrer / lehrerin', 'lehrerin / lehrer', 'dozent', 'dozentin', 'professor', 'professorin', 'professor/in'],
+    acceptEs: ['profesor', 'profesora', 'profesor/profesora', 'el profesor', 'la profesora'],
     forms: ['profesor', 'profesora'],
     example: ['Marta es profesora.', 'Marta ist Lehrerin.'],
-    context: 'Berufe stehen nach {es|ser} ohne Artikel: {es|Soy profesora.}',
+    context: 'Berufe stehen nach {es|ser} ohne Artikel: {es|Soy profesora.} Je nach Schulart passt Lehrer/in, Dozent/in oder Professor/in.',
   }),
   vocab(vocabId('personas', 2), 1, {
-    es: 'estudiante', de: 'Student / Studentin', pos: 'nomen', gender: 'mf', plural: 'estudiantes',
+    es: 'estudiante', de: 'Student / Studentin', pos: 'nomen', gender: 'mf', plural: 'estudiantes', acceptEs: ['el estudiante', 'la estudiante'],
     acceptDe: ['student', 'studentin', 'student/in', 'student / studentin', 'studierende', 'studierender', 'lernende', 'lernender'],
     example: ['Elena es estudiante.', 'Elena ist Studentin.'],
-    context: 'Gleiche Form für Männer und Frauen; nur der Artikel zeigt das Geschlecht: {es|el estudiante}, {es|la estudiante}.',
+    context: 'Gleiche Form für Männer und Frauen; erst der Artikel (ab Lektion 2) zeigt das Geschlecht.',
   }),
   vocab(vocabId('paises', 1), 1, {
     es: 'Alemania', de: 'Deutschland', pos: 'nomen', gender: 'f',
@@ -132,7 +132,7 @@ export const vocabL01 = [
   vocab(vocabId('paises', 2), 1, {
     es: 'España', de: 'Spanien', pos: 'nomen', gender: 'f',
     example: ['Marta es de España.', 'Marta ist aus Spanien.'],
-    context: 'Mit {es|ñ}: ein eigener Buchstabe, kein Akzent.',
+    context: 'Mit ñ: ein eigener Buchstabe, kein Akzent.',
   }),
   vocab(vocabId('paises', 3), 1, {
     es: 'Italia', de: 'Italien', pos: 'nomen', gender: 'f',
@@ -153,7 +153,7 @@ export const vocabL01 = [
     acceptEs: ['español', 'española'],
     forms: ['español', 'española', 'españoles', 'españolas'],
     example: ['Marta es española.', 'Marta ist Spanierin.'],
-    context: '{es|el español} bezeichnet auch die Sprache: {es|Estudio español.}',
+    context: 'Das Wort bezeichnet auch die Sprache (Spanisch). Nationalitäten schreibt man klein.',
   }),
   vocab(vocabId('nacionalidades', 3), 1, {
     es: 'italiano / italiana', de: 'italienisch (Italiener / Italienerin)', pos: 'adjektiv',

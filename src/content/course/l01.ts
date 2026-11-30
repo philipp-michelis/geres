@@ -116,10 +116,11 @@ const exercises = [
     vocabIds: [vocabId('saludos', 4)],
     prompt: 'Schreibe auf Spanisch: „Ich heiße Lukas.“ Benutze die Wendung {es|me llamo}.',
     hints: ['Das Muster: {es|me llamo} + Name.'],
-    explanation: '{es|Me llamo Lukas.} ist eine feste Wendung (wörtlich „ich nenne mich Lukas“). Lerne sie zunächst als Ganzes; die Erklärung der Form folgt später. Daneben geht auch {es|Soy Lukas.}',
+    explanation: '{es|Me llamo Lukas.} ist eine feste Wendung (wörtlich „ich nenne mich Lukas“). Lerne sie zunächst als Ganzes; die Erklärung der Form folgt später. Im Gespräch geht auch {es|Soy Lukas.}, hier übst du aber die Wendung.',
     answer: {
       accepted: ['Me llamo Lukas'],
       variants: [{ text: 'Yo me llamo Lukas', note: 'Mit {es|yo} ist der Satz ebenfalls richtig, klingt aber betonter.' }],
+      nearMisses: [{ text: 'Soy Lukas', message: '{es|Soy Lukas.} ist richtig und natürlich – hier sollst du aber die feste Wendung {es|me llamo} üben.' }],
       knownWrong: [{ text: 'Soy llamo Lukas', message: '{es|me llamo} ist eine feste Wendung und wird nicht mit {es|soy} kombiniert.' }],
     },
   }),

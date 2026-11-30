@@ -11,7 +11,7 @@ export const textL02: TextDoc = {
   kind: 'anzeige',
   titleEs: 'Habitaciones A y B',
   titleDe: 'Zwei Zimmeranzeigen',
-  intro: 'Zwei kurze Zimmeranzeigen für Studierende und eine Nachfrage von Ana. Die Preise stehen hier nur als Ziffern; Zahlwörter folgen in Lektion 3.',
+  intro: 'Zwei kurze Zimmeranzeigen für Studierende und eine Nachfrage von Ana. Die Preise stehen hier nur als Ziffern; die Zahlen 1–12 folgen in Lektion 3, größere Zahlen (wie die Preise) später.',
   blocks: [
     {
       heading: 'Habitación A – Madrid',
@@ -87,7 +87,7 @@ const exercises = [
     vocabIds: [vocabId('verbos', 2), vocabId('verbos', 3)],
     prompt: 'Setze {es|hay} oder {es|está} ein.',
     template: 'En la habitación [[1]] una mesa. La mesa [[2]] al lado de la cama.',
-    hints: ['{es|hay}: etwas Unbestimmtes („eine Mesa“). {es|está}: wo sich etwas Bestimmtes befindet („la mesa“).'],
+    hints: ['{es|hay}: etwas Unbestimmtes („{es|una mesa}“). {es|está}: wo sich etwas Bestimmtes befindet („la mesa“).'],
     explanation: '{es|Hay una mesa} sagt, dass es einen Tisch gibt (unbestimmt, mit {es|una}). {es|La mesa está al lado de la cama} sagt, wo der bestimmte Tisch ist. Achte auf den Akzent: {es|esta} ohne Akzent heißt „diese“.',
     gaps: [
       { id: '1', answer: { accepted: ['hay'] } },
@@ -116,8 +116,8 @@ const exercises = [
     goal: 'Adjektive an Geschlecht und Zahl des Nomens anpassen.',
     grammarIds: [GRAMMAR.plural],
     vocabIds: [vocabId('adjetivos', 1), vocabId('adjetivos', 2), vocabId('adjetivos', 4)],
-    prompt: 'Setze das Adjektiv in der richtigen Form ein: {es|pequeño} – {es|grande} – {es|barato}.',
-    template: 'La habitación es [[1]]. Los armarios son [[2]]. Las mesas son [[3]].',
+    prompt: 'Setze das Adjektiv in Klammern in der richtigen Form ein.',
+    template: 'La habitación es [[1]] (pequeño). Los armarios son [[2]] (grande). Las mesas son [[3]] (barato).',
     hints: ['{es|grande} hat nur eine Form für männlich und weiblich; im Plural kommt {es|-s} dazu.'],
     explanation: '{es|La habitación} ist weiblich → {es|pequeña}. {es|Los armarios} ist männlich Plural, {es|grande} endet auf {es|-e} → {es|grandes}. {es|Las mesas} ist weiblich Plural → {es|baratas}.',
     gaps: [
@@ -160,6 +160,10 @@ const exercises = [
       variants: [
         { text: 'En la habitación B no hay mesa', note: 'Mit Ortsangabe vorne – ebenfalls richtig.' },
         { text: 'En la habitación no hay mesa', note: 'Ebenfalls richtig.' },
+        { text: 'No hay mesa en la habitación B', note: 'Mit nachgestellter Ortsangabe – ebenfalls richtig.' },
+        { text: 'No hay mesa en la habitación', note: 'Mit nachgestellter Ortsangabe – ebenfalls richtig.' },
+        { text: 'No hay una mesa', note: 'Auch möglich. Bei „keinen Tisch“ sagt man meist ohne Artikel: {es|No hay mesa.}' },
+        { text: 'En la habitación B no hay una mesa', note: 'Auch möglich. Meist sagt man ohne Artikel: {es|no hay mesa}.' },
       ],
       knownWrong: [
         { text: 'No está mesa', message: 'Für „es gibt (nicht)“ brauchst du {es|hay}, nicht {es|estar}.' },
@@ -236,7 +240,7 @@ export const lesson02: Lesson = {
   grammarIds: [GRAMMAR.ser, GRAMMAR.artikel, GRAMMAR.plural, GRAMMAR.hayEstar],
   exerciseIds: exercises.map((e) => e.id),
   rights: RIGHTS,
-  review: review(),
+  review: review([], ['Lernbelastung: Diese Lektion führt viele Neuerungen zugleich ein (Artikel, Genus, Plural, Adjektive, hay, estar); ob das für Lernende angemessen ist, ist noch nicht erprobt.']),
 };
 
 export const exercisesL02 = exercises;

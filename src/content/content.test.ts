@@ -198,6 +198,25 @@ describe('Validierung erkennt Fehler (Negativtests)', () => {
     expect(errorsOf(c)).toMatch(/Reviewstatus ohne Protokolleintrag/);
   });
 
+  it('die Präposition „a“ ist in Lektion 2 nicht stillschweigend erlaubt (nur das Etikett „Habitación A“)', () => {
+    const c = clone();
+    c.texts[1]!.blocks[2]!.es = 'Voy a Madrid.';
+    const errors = errorsOf(c);
+    expect(errors).toMatch(/Lektion 2\): nicht eingeführte Wörter: voy, a, madrid|nicht eingeführte Wörter: voy, a/);
+  });
+
+  it('spanische Passagen in Vokabel-Hinweisen werden auf nicht eingeführte Wörter geprüft', () => {
+    const c = clone();
+    c.vocab[0]!.context += ' Auch {es|tengo hambre}.';
+    expect(errorsOf(c)).toMatch(/Hinweis \(Lektion 1\): nicht eingeführte Wörter: tengo, hambre/);
+  });
+
+  it('einseitige Verknüpfung Artikel ↔ Lektion wird erkannt', () => {
+    const c = clone();
+    c.lessons[2]!.grammarIds = c.lessons[2]!.grammarIds.filter((id) => id !== 'geres-grammar-hay-estar-ser');
+    expect(errorsOf(c)).toMatch(/Lektion geres-a1-l03 listet den Artikel nicht/);
+  });
+
   it('Textlänge außerhalb des Zielbereichs', () => {
     const c = clone();
     c.texts[0]!.blocks = c.texts[0]!.blocks.slice(0, 2);

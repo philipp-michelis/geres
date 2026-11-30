@@ -42,7 +42,7 @@ export const vocabL02 = [
     es: 'el baño', de: 'das Bad', pos: 'nomen', gender: 'm', plural: 'los baños',
     acceptDe: ['bad', 'badezimmer', 'das badezimmer', 'toilette'],
     example: ['El baño es pequeño.', 'Das Bad ist klein.'],
-    context: 'Maskulin, obwohl „das Bad“ im Deutschen sächlich ist. Mit {es|ñ}: ein eigener Buchstabe.',
+    context: 'Maskulin, obwohl „das Bad“ im Deutschen sächlich ist. Mit ñ: ein eigener Buchstabe.',
   }),
   vocab(vocabId('habitacion', 8), 2, {
     es: 'la universidad', de: 'die Universität', pos: 'nomen', gender: 'f', plural: 'las universidades',
@@ -60,7 +60,7 @@ export const vocabL02 = [
     es: 'pequeño / pequeña', de: 'klein', pos: 'adjektiv', acceptEs: ['pequeño', 'pequeña'],
     forms: ['pequeño', 'pequeña', 'pequeños', 'pequeñas'],
     example: ['El armario es pequeño.', 'Der Schrank ist klein.'],
-    context: 'Mit {es|ñ}: ein eigener Buchstabe – {es|pequeno} wäre ein Fehler.',
+    context: 'Mit ñ: ein eigener Buchstabe – ersetzt man es durch ein einfaches n, ist die Schreibung falsch.',
   }),
   vocab(vocabId('adjetivos', 3), 2, {
     es: 'tranquilo / tranquila', de: 'ruhig', pos: 'adjektiv', acceptEs: ['tranquilo', 'tranquila'],
@@ -107,7 +107,7 @@ export const vocabL02 = [
     context: 'Allgemeine Ortsangabe: in, auf, an.',
   }),
   vocab(vocabId('lugar', 2), 2, {
-    es: 'cerca de', de: 'in der Nähe von', pos: 'praeposition', acceptDe: ['nahe', 'in der nähe', 'nahe bei', 'nahe von', 'nahe an'],
+    es: 'cerca de', de: 'in der Nähe von', pos: 'praeposition', acceptDe: ['nahe', 'in der nähe', 'nahe bei'],
     forms: ['cerca', 'de'],
     example: ['La habitación está cerca de la universidad.', 'Das Zimmer ist in der Nähe der Universität.'],
     context: 'Gegenteil: {es|lejos de}.',
@@ -122,7 +122,7 @@ export const vocabL02 = [
     es: 'al lado de', de: 'neben', pos: 'praeposition', acceptDe: ['daneben', 'direkt neben', 'neben / daneben'],
     forms: ['al', 'lado', 'de'],
     example: ['El baño está al lado de la cocina.', 'Das Bad ist neben der Küche.'],
-    context: 'Feste Wendung; {es|al} ist die Verschmelzung {es|a + el}.',
+    context: 'Feste Wendung; {es|al} ist die Verschmelzung der Präposition a mit dem Artikel el.',
   }),
   vocab(vocabId('palabras', 5), 2, {
     es: 'pero', de: 'aber', pos: 'konjunktion',
@@ -132,7 +132,7 @@ export const vocabL02 = [
   vocab(vocabId('preguntas', 6), 2, {
     es: '¿cómo?', de: 'wie?', pos: 'fragewort', acceptDe: ['wie'],
     example: ['¿Cómo es la habitación?', 'Wie ist das Zimmer?'],
-    context: 'Fragt nach der Art oder Beschaffenheit: {es|¿Cómo es…?} Mit Akzent; {es|como} ohne Akzent ist ein anderes Wort.',
+    context: 'Fragt nach der Art oder Beschaffenheit: {es|¿Cómo es…?} Mit Akzent; ohne Akzent ist es ein anderes Wort.',
   }),
   vocab(vocabId('preguntas', 7), 2, {
     es: '¿dónde?', de: 'wo?', pos: 'fragewort', acceptDe: ['wo'],

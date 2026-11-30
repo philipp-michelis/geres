@@ -38,12 +38,12 @@ Die Webbeta wartet nicht auf B1/B2 oder die mobilen Apps. Version 1.0 bezeichnet
 **Erledigt und geprüft** (Details und Befehle: [DEVELOPMENT.md](DEVELOPMENT.md) §10):
 
 - Web-App (React/TypeScript/Vite, statischer Build unter `/geres/`, installierbare PWA) mit den fünf verbundenen Bereichen Lernen, Texte, Vokabeln, Grammatik und Mein Lernen; gemeinsame Inhalts-IDs und ein gemeinsamer Lernstand.
-- Vier Lektionen, 98 eindeutige Wörter und Wendungen, acht Grammatikartikel, 42 Übungen (Auswahl, Lücken, Kurzantwort, Satzordnung, Schreiben, Sprechen als Selbstübung); alles neu verfasst, mit Herkunfts-, Rechte- und Prüfangaben.
+- Vier Lektionen, 98 Vokabeleinträge (Wörter und Wendungen, teils gebündelt; keine Lexemzählung), acht Grammatikartikel, 42 Übungen (Auswahl, Lücken, Kurzantwort, Satzordnung, Schreiben, Sprechen als Selbstübung); alles neu verfasst, mit Herkunfts-, Rechte- und Prüfangaben.
 - Antwortprüfung mit Akzent-/`ñ`-/Variantenlogik, einfache dokumentierte Wiederholungsplanung mit testbarer Zeit, fortsetzbare Wiederholungssitzungen, lokale Speicherung in IndexedDB, Schreibentwürfe, Selbsteinschätzung.
 - Versionierter Export/Import mit vollständiger Vorabprüfung, Vorschau, ausdrücklicher Bestätigung, verifizierter Sicherung vor dem Ersetzen und atomarem Ersetzen; unbekannte Inhalts-IDs bleiben erhalten.
 - Offline-Neustart des Produktionsbuilds (Chromium), Update nur auf Klick ohne Verlust laufender Eingaben, Direktaufruf/Neuladen unter `/geres/`.
-- 178 Unit-/Inhaltstests, 17 Browsertests (Desktop und Smartphone-Viewport), axe-Prüfung aller Hauptseiten; Typprüfung, Lint und Produktionsbuild ohne Fehler.
-- Eigene sprachlich-didaktische Durchsicht und eine KI-Gegenprüfung in einem getrennten Kontext ([reviews/S01-content-review.md](reviews/S01-content-review.md)).
+- 181 Unit-/Inhaltstests, 17 Browsertests (Desktop und Smartphone-Viewport), axe-Prüfung aller Hauptseiten; Typprüfung, Lint und Produktionsbuild ohne Fehler.
+- Eigene sprachlich-didaktische Durchsicht und eine KI-Gegenprüfung in einem getrennten Kontext mit 36 Befunden; hohe und mittlere Befunde (außer der Lernbelastung der Lektionen 2 und 3) wurden korrigiert, einige niedrige blieben teils offen ([reviews/S01-content-review.md](reviews/S01-content-review.md)).
 
 **Offen – nicht erledigt und nicht als erledigt zu behandeln:**
 

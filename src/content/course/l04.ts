@@ -22,8 +22,8 @@ export const textL04: TextDoc = {
     },
     {
       speaker: 'Elena',
-      es: 'Lukas, ¿qué te gusta? Hay un concierto en el parque, hay cine en la universidad y cocinamos con amigos.',
-      de: 'Lukas, was magst du? Es gibt ein Konzert im Park, Kino in der Universität, und wir kochen mit Freunden.',
+      es: 'Lukas, ¿qué te gusta? Hay un concierto en el parque, hay cine en la universidad y hay «Cocinar con amigos».',
+      de: 'Lukas, was magst du? Es gibt ein Konzert im Park, Kino in der Universität und «Kochen mit Freunden».',
     },
     {
       speaker: 'Lukas',
@@ -120,7 +120,10 @@ const exercises = [
     explanation: '{es|Me gusta la música.} – auch wenn das Deutsche keinen Artikel hat („ich mag Musik“), steht im Spanischen der bestimmte Artikel. {es|Me gusta mucho la música} ist ebenfalls richtig.',
     answer: {
       accepted: ['Me gusta la música'],
-      variants: [{ text: 'Me gusta mucho la música', note: 'Mit {es|mucho} („sehr“) – ebenfalls richtig.' }],
+      variants: [
+        { text: 'Me gusta mucho la música', note: 'Mit {es|mucho} („sehr“) – ebenfalls richtig.' },
+        { text: 'A mí me gusta la música', note: 'Mit {es|a mí} betont („ich“ im Gegensatz zu anderen) – ebenfalls richtig.' },
+      ],
       knownWrong: [
         { text: 'Me gusta música', message: 'Hier fehlt der bestimmte Artikel: {es|la música}.' },
         { text: 'Gusta la música', message: 'Das Pronomen fehlt: {es|me gusta}.' },
@@ -133,10 +136,14 @@ const exercises = [
     grammarIds: [GRAMMAR.gustar, GRAMMAR.fragen],
     vocabIds: [vocabId('gustar', 2), vocabId('ocio', 4)],
     prompt: 'Sage auf Spanisch: „Ich mag Konzerte nicht.“',
-    hints: ['{es|no} steht ganz vorn, vor {es|me}.', 'Mehrzahl: {es|gustan}.'],
-    explanation: '{es|No me gustan los conciertos.} – {es|no} steht vor dem ganzen Block {es|me gustan}. Weil {es|los conciertos} Mehrzahl ist, heißt die Verbform {es|gustan}.',
+    hints: ['{es|no} steht direkt vor {es|me}.', 'Mehrzahl: {es|gustan}.'],
+    explanation: '{es|No me gustan los conciertos.} – {es|no} steht vor dem ganzen Block {es|me gustan}. Auch {es|Los conciertos no me gustan.} ist möglich. Weil {es|los conciertos} Mehrzahl ist, heißt die Verbform {es|gustan}.',
     answer: {
       accepted: ['No me gustan los conciertos'],
+      variants: [
+        { text: 'A mí no me gustan los conciertos', note: 'Mit {es|a mí} betont – ebenfalls richtig.' },
+        { text: 'Los conciertos no me gustan', note: 'Mit vorangestellter Sache – ebenfalls richtig und sehr gebräuchlich.' },
+      ],
       knownWrong: [
         { text: 'No me gusta los conciertos', message: 'Bei mehreren Dingen steht die Mehrzahlform: {es|gustan}.' },
         { text: 'Me no gustan los conciertos', message: '{es|no} steht vor {es|me}: {es|no me gustan}.' },
@@ -150,7 +157,7 @@ const exercises = [
     prompt: 'Ordne die Wörter zu dem Satz: „Ich koche nicht gern.“',
     tokens: ['cocinar.', 'gusta', 'me', 'No'],
     solutions: [['No', 'me', 'gusta', 'cocinar.']],
-    explanation: '{es|no} + {es|me gusta} + Infinitiv: {es|No me gusta cocinar.} Die Reihenfolge bleibt immer so; das Deutsche stellt das Verb („koche“) anders.',
+    explanation: '{es|no} + {es|me gusta} + Infinitiv: {es|No me gusta cocinar.} Im Grundmuster bleibt die Reihenfolge so; das Deutsche stellt das Verb („koche“) anders.',
   }),
   short(L, 8, {
     title: 'Wann ist das Konzert?',
@@ -187,8 +194,8 @@ const exercises = [
       ],
     },
     sample: {
-      es: 'Hola, Ana. Me gusta la música y me gusta bailar. ¿Y a ti? El sábado hay un concierto en el parque. Es gratis. ¿Quedamos a las siete y media? ¿Vale?',
-      de: 'Hallo, Ana. Ich mag Musik und ich tanze gern. Und du? Am Samstag gibt es ein Konzert im Park. Es ist kostenlos. Treffen wir uns um halb acht? Okay?',
+      es: 'Hola, Ana. Me gusta la música y me gusta bailar. ¿Y a ti? El sábado, a las ocho, hay un concierto en el parque. Es gratis. ¿Quedamos a las siete y media? ¿Vale?',
+      de: 'Hallo, Ana. Ich mag Musik und ich tanze gern. Und du? Am Samstag um acht gibt es ein Konzert im Park. Es ist kostenlos. Treffen wir uns um halb acht? Okay?',
     },
     checklist: [
       'Ich habe gesagt, was mir gefällt ({es|me gusta} / {es|me gustan}).',
@@ -237,7 +244,7 @@ export const lesson04: Lesson = {
   estimatedMinutes: 55,
   textId: textId(L),
   vocabIds: vocabL04.map((v) => v.id),
-  grammarIds: [GRAMMAR.gustar],
+  grammarIds: [GRAMMAR.gustar, GRAMMAR.hayEstar],
   exerciseIds: exercises.map((e) => e.id),
   rights: RIGHTS,
   review: review(),

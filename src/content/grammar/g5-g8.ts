@@ -7,8 +7,8 @@ export const grammarHayEstar: GrammarArticle = {
   title: 'hay, estar und ser nach Funktion',
   summary: 'Drei Verbformen, drei Aufgaben: Existenz ({es|hay}), Ort ({es|estar}) und Art oder Identität ({es|ser}).',
   level: 'A1',
-  lessonIds: [lessonId(2)],
-  exerciseIds: [exId(2, 4), exId(2, 7), exId(2, 9)],
+  lessonIds: [lessonId(2), lessonId(3), lessonId(4)],
+  exerciseIds: [exId(2, 4), exId(2, 7), exId(2, 9), exId(4, 8)],
   rights: RIGHTS,
   review: review(),
   blocks: [
@@ -24,6 +24,7 @@ export const grammarHayEstar: GrammarArticle = {
         ['Existenz: „es gibt“', '{es|hay}', '{es|Hay una cama.}'],
         ['Ort / Lage eines bestimmten Dinges', '{es|estar}', '{es|La cocina está al lado de la habitación.}'],
         ['Identität, Herkunft, Beruf, Eigenschaft', '{es|ser}', '{es|La habitación es grande.}'],
+        ['Zeitpunkt, Veranstaltung', '{es|ser}', '{es|Hoy es martes.} / {es|El concierto es a las ocho.}'],
       ],
     },
     {
@@ -34,7 +35,7 @@ export const grammarHayEstar: GrammarArticle = {
     {
       type: 'rule',
       title: 'estar – wo etwas ist',
-      text: '{es|estar} nennt den Ort eines bestimmten Dinges oder einer Person. Typische Ortsangaben: {es|en}, {es|cerca de}, {es|lejos de}, {es|al lado de}. Die Fragen heißt {es|¿Dónde está …?}',
+      text: '{es|estar} nennt den Ort eines bestimmten Dinges oder einer Person. Typische Ortsangaben: {es|en}, {es|cerca de}, {es|lejos de}, {es|al lado de}. Die Frage heißt {es|¿Dónde está …?}',
     },
     {
       type: 'table',
@@ -69,7 +70,7 @@ export const grammarHayEstar: GrammarArticle = {
     },
     {
       type: 'p',
-      text: 'Zwei Besonderheiten folgen später: Zustände und Befinden werden ebenfalls mit {es|estar} ausgedrückt, und bei Veranstaltungen steht auch der Ort mit {es|ser}.',
+      text: 'Später kommt dazu: Zustände und Befinden werden ebenfalls mit {es|estar} ausgedrückt. Bei Veranstaltungen steht der Zeitpunkt mit {es|ser} ({es|El concierto es a las ocho.}), und auch der Ort ({es|El concierto es en el parque.}), weil das Konzert dort „stattfindet“ und sich nicht „befindet“.',
     },
   ],
 };
@@ -119,7 +120,7 @@ export const grammarPraesens: GrammarArticle = {
     {
       type: 'rule',
       title: 'Vorschläge mit der Wir-Form',
-      text: 'Mit der Wir-Form schlägst du etwas vor: {es|¿Quedamos a las ocho?} heißt „Treffen wir uns um acht?“. Die Verneinung steht direkt vor der Verbform: {es|Hoy no trabajo.}',
+      text: 'In Fragen schlägt die Wir-Form etwas vor: {es|¿Quedamos a las ocho?} heißt „Treffen wir uns um acht?“. Als Aussage heißt {es|Quedamos a las ocho.} „Wir treffen uns um acht“ (abgemacht). Die Verneinung steht direkt vor der Verbform: {es|Hoy no trabajo.}',
     },
     {
       type: 'warn',
@@ -180,18 +181,18 @@ export const grammarZahlen: GrammarArticle = {
     },
     {
       type: 'table',
-      caption: 'Wochentage',
+      caption: 'Wochentage (zur Übersicht – als Wörter kommen im Kurs {es|martes} und {es|sábado} vor)',
       head: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
       rows: [['{es|lunes}', '{es|martes}', '{es|miércoles}', '{es|jueves}', '{es|viernes}', '{es|sábado}', '{es|domingo}']],
     },
     {
       type: 'rule',
       title: 'Tag und Tageszeit',
-      text: 'Wochentage sind männlich und werden klein geschrieben: {es|el martes} = „am Dienstag“. Tageszeiten: {es|por la mañana} (morgens), {es|por la tarde} (nachmittags bis in den frühen Abend). {es|Hoy} heißt „heute“.',
+      text: 'Wochentage sind männlich und werden klein geschrieben: {es|el martes} = „am Dienstag“. Tageszeiten: {es|por la mañana} (morgens), {es|por la tarde} (nachmittags bis in den frühen Abend). {es|Hoy} heißt „heute“. Mit einer Uhrzeit gehört im Alltag meist die Tageszeit dazu ({es|de la mañana}, {es|de la tarde}); das üben wir später. {es|por la tarde} gilt ohne Uhrzeit.',
     },
     {
       type: 'warn',
-      text: 'Das Wort {es|mañana} hat zwei Bedeutungen: {es|la mañana} ist der Morgen, {es|mañana} allein heißt auch „morgen“ (der nächste Tag). Der Zusammenhang entscheidet.',
+      text: 'Das Wort {es|mañana} hat zwei Bedeutungen, und die Form entscheidet: {es|la mañana} (mit Artikel) ist der Morgen/Vormittag, {es|mañana} (ohne Artikel) heißt „morgen“ (der nächste Tag). Beides zusammen: {es|mañana por la mañana} = morgen früh.',
     },
   ],
 };
@@ -224,12 +225,12 @@ export const grammarGustar: GrammarArticle = {
     {
       type: 'rule',
       title: 'Einzahl oder Mehrzahl?',
-      text: 'Eine Sache oder ein Infinitiv: {es|gusta}. Mehrere Dinge: {es|gustan}. Der bestimmte Artikel bleibt stehen, auch wenn das Deutsche keinen hat: {es|Me gusta la música.} („ich mag Musik“).',
+      text: 'Eine Sache oder ein Infinitiv: {es|gusta}. Auch bei zwei Infinitiven bleibt es bei {es|gusta}: {es|Me gusta escuchar música y leer.} Mehrere Dinge: {es|gustan}. Der bestimmte Artikel bleibt stehen, auch wenn das Deutsche keinen hat: {es|Me gusta la música.} („ich mag Musik“).',
     },
     {
       type: 'rule',
       title: 'Verneinen, nachfragen, zustimmen',
-      text: '{es|no} steht ganz vorn: {es|No me gusta cocinar.} Die Rückfrage heißt {es|¿Y a ti?}, die Zustimmung {es|A mí también.} Mit {es|mucho} verstärkst du: {es|Me gusta mucho el cine.}',
+      text: '{es|no} steht ganz vorn: {es|No me gusta cocinar.} Die Rückfrage heißt {es|¿Y a ti?}, die Zustimmung {es|A mí también.} Mit {es|mucho} verstärkst du: {es|Me gusta mucho el cine.} Verneint heißt {es|no me gusta mucho} „ich mag es nicht besonders“. {es|A mí también} passt nur nach einer positiven Aussage; für „ich auch nicht“ gibt es später eine andere Wendung.',
     },
     {
       type: 'examples',

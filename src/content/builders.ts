@@ -22,6 +22,10 @@ export const RIGHTS: Rights = {
 
 export const SELF_REVIEW_DATE = '2026-11-30';
 
+/** Zusammenfassung der KI-Gegenprüfung (Details und Status je Befund: docs/reviews/S01-content-review.md). */
+const CROSS_CHECK_SUMMARY =
+  'KI-Gegenprüfung: 36 Befunde (3 hoch, 14 mittel, 19 niedrig). Alle hohen und mittleren Befunde zu Aufgaben, Texten und Erklärungen wurden korrigiert, ebenso die meisten niedrigen; ein Teil blieb bewusst unverändert oder offen (Status je Befund im Prüfdokument).';
+
 export function review(findings: string[] = [], openFindings: string[] = []): Review {
   return {
     status: 'reviewed-with-findings',
@@ -30,7 +34,7 @@ export function review(findings: string[] = [], openFindings: string[] = []): Re
         date: SELF_REVIEW_DATE,
         reviewer: 'Autor-Selbstdurchsicht und KI-Gegenprüfung in einem getrennten Claude-Kontext (siehe docs/reviews/S01-content-review.md). Keine Prüfung durch Muttersprachler, Lehrkräfte oder Lernende.',
         scope: 'Sprachliche Richtigkeit, Progression, Eindeutigkeit der Lösungen und Antwortvarianten, deutsche Erklärungen',
-        findings,
+        findings: [CROSS_CHECK_SUMMARY, ...findings],
         openFindings: [
           'Noch keine fachkundige menschliche Prüfung (Muttersprachler/Lehrkraft).',
           'Noch keine Erprobung mit Lernenden.',

@@ -49,7 +49,7 @@ Die Trennung ist durch Werkzeuge erzwungen: `tsconfig.domain.json` kompiliert `s
 | Inhalte | getypte TS-Module + eigener Validator | Typfehler schon beim Kompilieren; kein JSON-/Markdown-Parser nötig; Inline-Markup `{es|…}` statt HTML |
 | Antwortverdikte | zusätzlich zu `correct/variant/spelling/wrong/empty` das Verdikt `incomplete` | „Nomen ohne Artikel“ ist weder falsch noch Schreibfehler; es zählt noch nicht als richtig, wird aber erklärt |
 | Unbekannte IDs | bleiben in ihren normalen Speichern und werden nur zur Laufzeit herausgefiltert (kein eigener `unmapped`-Speicher) | einfacher und verlustfrei; Export nimmt sie unverändert mit |
-| Vokabelumfang | 98 statt der ursprünglich geplanten ~96: `¿cómo?` und `¿dónde?` kamen hinzu | der Glossar-Test zeigte, dass beide in Lektion 2 allein vorkommen, aber nur als Teil einer Phrase eingetragen waren |
+| Vokabelumfang | 98 Einträge (Wörter und Wendungen, teils gebündelt) | `¿cómo?` und `¿dónde?` kamen nach dem Glossar-Test hinzu (Zahl 96 → 98): beide kommen in Lektion 2 allein vor, waren aber nur Bestandteil einer Phrase |
 | `npm audit` | 4 Funde (moderate) in `workbox-build` → `glob`/`minimatch` | nur Build-Zeit, nicht im ausgelieferten Bundle; ein Update auf `vite-plugin-pwa@1.1.0` wäre ein Rückschritt |
 
 ## 4. Lernstand und Speicher
@@ -128,7 +128,7 @@ Ausgeführt am 30. November 2026 in der Cloud-Umgebung (Linux, Chromium 158 übe
 | Prüfung | Ergebnis |
 | --- | --- |
 | Typprüfung (3 Konfigurationen), Lint, Produktionsbuild | ohne Fehler |
-| 178 Vitest-Tests | Antwortprüfung (Akzente, `ñ`, Verwechslungspaare, Varianten, Policies), Scheduler mit fester Zeit/Zeitzone, Fortschrittsangaben, Exportformat (Roundtrip, kaputt/fremd/zukünftig/ungültig/doppelt, unbekannte IDs), IndexedDB (Neustart, Atomarität, überspringen unlesbarer Daten, Protokollgrenze), Backup-Dienst mit Fehlerinjektion, Store, Router, Glossar, **Inhaltsvalidierung inkl. Negativtests**, Kontraste, Hygiene |
+| 181 Vitest-Tests | Antwortprüfung (Akzente, `ñ`, Verwechslungspaare, Varianten, Policies), Scheduler mit fester Zeit/Zeitzone, Fortschrittsangaben, Exportformat (Roundtrip, kaputt/fremd/zukünftig/ungültig/doppelt, unbekannte IDs), IndexedDB (Neustart, Atomarität, überspringen unlesbarer Daten, Protokollgrenze), Backup-Dienst mit Fehlerinjektion, Store, Router, Glossar, **Inhaltsvalidierung inkl. Negativtests** (auch für Vokabel-Hinweise und Etiketten-Ausnahme), Kontraste, Hygiene |
 | 17 Playwright-Tests | Lernreise mit echtem Browser-Neustart (persistentes Profil) · Aufgabentypen · Datensicherung/Import/Ablehnung/Wiederherstellung · Smartphone (Pixel-7-Viewport, Touch, kein horizontaler Überlauf) · Offline-Neustart (mit Gegenprobe ohne Service Worker) · Direktaufruf/Neuladen unter `/geres/` · Update-Szenario mit zwei Builds · Tastaturbedienung · axe-Scan (WCAG 2.1 A/AA) aller Hauptseiten |
 
 **Nicht geprüft / offen:** Firefox, Safari, iOS, echte Android-Geräte; Screenreader (NVDA, VoiceOver, TalkBack); manuelle Bedienung auf einem physischen Smartphone; echte Lernende; Ausführung der GitHub-Workflows und ein echtes Pages-Deployment; die Vorlesehilfe mit einer echten lokalen spanischen Stimme; Offline-Verhalten bei einem Erstbesuch ohne Verbindung; sehr große Lernstände (Leistung); menschliche Prüfung der Inhalte. Axe findet nur einen Teil der Barrierefreiheitsprobleme und ersetzt keine Prüfung mit Hilfstechnik.

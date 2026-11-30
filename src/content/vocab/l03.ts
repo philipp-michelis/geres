@@ -69,7 +69,7 @@ export const vocabL03 = [
     es: 'hablar', de: 'sprechen', pos: 'verb', acceptDe: ['reden'],
     forms: ['hablar', 'hablo', 'hablas', 'habla', 'hablamos', 'habláis', 'hablan'],
     example: ['Hablo español y alemán.', 'Ich spreche Spanisch und Deutsch.'],
-    context: 'Regelmäßig auf {es|-ar}. Das {es|h} wird nicht gesprochen.',
+    context: 'Regelmäßig auf {es|-ar}. Das h wird nicht gesprochen.',
   }),
   vocab(vocabId('verbos', 7), 3, {
     es: 'comer', de: 'essen', pos: 'verb',
@@ -99,7 +99,7 @@ export const vocabL03 = [
     es: 'quedar', de: 'sich treffen', pos: 'verb', acceptDe: ['sich verabreden', 'treffen', 'verabreden', 'sich treffen / sich verabreden'],
     forms: ['quedar', 'quedo', 'quedas', 'queda', 'quedamos', 'quedáis', 'quedan'],
     example: ['¿Quedamos a las ocho?', 'Treffen wir uns um acht?'],
-    context: 'Regelmäßig auf {es|-ar}. Mit {es|¿Quedamos…?} schlägst du ein Treffen vor („Sollen wir uns … treffen?“).',
+    context: 'Regelmäßig auf {es|-ar}. Mit {es|¿Quedamos…?} schlägst du ein Treffen vor („Sollen wir uns … treffen?“). Das ist im europäischen Spanisch sehr üblich; in anderen Varietäten sind für Verabredungen auch andere Wendungen geläufig.',
   }),
   // Fragen und Uhrzeit
   vocab(vocabId('preguntas', 4), 3, {
@@ -109,16 +109,16 @@ export const vocabL03 = [
     context: 'Antwort mit {es|Es la una} oder {es|Son las…}.',
   }),
   vocab(vocabId('preguntas', 5), 3, {
-    es: '¿a qué hora?', de: 'um wie viel Uhr?', pos: 'wendung', acceptDe: ['um wieviel uhr', 'wann', 'um wie viel uhr', 'wann?'],
+    es: '¿a qué hora?', de: 'um wie viel Uhr?', pos: 'wendung', acceptDe: ['um wieviel uhr', 'um wie viel uhr'],
     forms: ['a', 'qué', 'hora'],
     example: ['¿A qué hora quedamos?', 'Um wie viel Uhr treffen wir uns?'],
     context: 'Antwort mit {es|a las…} (bei eins: {es|a la una}).',
   }),
   vocab(vocabId('tiempo', 1), 3, {
-    es: 'y media', de: 'und halb (…:30)', pos: 'wendung', acceptDe: ['und halb', 'halb nach', ':30', 'halb nach der vollen stunde'],
+    es: 'y media', de: 'und 30 Minuten (…:30)', pos: 'wendung', acceptDe: ['und eine halbe', 'und eine halbe stunde', ':30', '30 minuten nach', 'und dreißig minuten'],
     forms: ['y', 'media'],
     example: ['Son las tres y media.', 'Es ist halb vier.'],
-    context: 'Achtung: {es|las tres y media} ist 3:30 – im Deutschen „halb vier“. Gemeint ist dieselbe Uhrzeit, nur wird sie anders gebildet.',
+    context: 'Achtung: {es|las tres y media} ist 3:30 – im Deutschen „halb vier“. Gemeint ist dieselbe Uhrzeit, nur wird sie anders gebildet: Das Spanische zählt von der vollen Stunde aus, das Deutsche von der kommenden.',
   }),
   vocab(vocabId('tiempo', 2), 3, {
     es: 'y cuarto', de: 'Viertel nach', pos: 'wendung', acceptDe: ['und viertel', 'viertel nach (…:15)', '15 minuten nach'],
@@ -136,10 +136,10 @@ export const vocabL03 = [
     es: 'por la mañana', de: 'morgens', pos: 'wendung', acceptDe: ['vormittags', 'am morgen', 'am vormittag', 'am morgen / vormittag', 'morgens / vormittags'],
     forms: ['por', 'la', 'mañana'],
     example: ['Por la mañana estudio.', 'Morgens lerne ich.'],
-    context: '{es|La mañana} ist der Morgen/Vormittag. Allein heißt {es|mañana} auch „morgen“ (der nächste Tag): Der Zusammenhang entscheidet.',
+    context: '{es|La mañana} (mit Artikel) ist der Morgen/Vormittag; {es|mañana} ohne Artikel heißt „morgen“ (der nächste Tag): Die Form entscheidet.',
   }),
   vocab(vocabId('tiempo', 5), 3, {
-    es: 'por la tarde', de: 'nachmittags', pos: 'wendung', acceptDe: ['am nachmittag', 'abends', 'am abend', 'nachmittags / abends'],
+    es: 'por la tarde', de: 'nachmittags', pos: 'wendung', acceptDe: ['am nachmittag', 'nachmittags / am nachmittag'],
     forms: ['por', 'la', 'tarde'],
     example: ['Por la tarde trabajo.', 'Nachmittags arbeite ich.'],
     context: '{es|La tarde} reicht in Spanien bis in den frühen Abend.',
@@ -150,7 +150,7 @@ export const vocabL03 = [
     context: 'Zeitangabe, steht oft am Satzanfang.',
   }),
   vocab(vocabId('tiempo', 7), 3, {
-    es: 'martes', de: 'Dienstag', pos: 'nomen', gender: 'm', acceptDe: ['der dienstag'],
+    es: 'martes', de: 'Dienstag', pos: 'nomen', gender: 'm', acceptDe: ['der dienstag'], acceptEs: ['el martes'],
     example: ['Hoy es martes.', 'Heute ist Dienstag.'],
     context: 'Wochentage sind maskulin und werden klein geschrieben: {es|el martes} = am Dienstag.',
   }),
@@ -162,6 +162,6 @@ export const vocabL03 = [
   vocab(vocabId('palabras', 7), 3, {
     es: 'vale', de: 'okay', pos: 'wendung', acceptDe: ['ok', 'einverstanden', 'in ordnung', 'alles klar', 'gut', 'okay / einverstanden'],
     example: ['¿Quedamos a las ocho? – Vale.', 'Treffen wir uns um acht? – Okay.'],
-    context: 'Sehr gebräuchlich in Spanien für „okay, einverstanden“. In Lateinamerika sind andere Wörter verbreiteter (z. B. {es|bueno}, {es|dale}) – beides ist Standardsprache.',
+    context: 'Sehr gebräuchlich in Spanien für „okay, einverstanden“. In anderen Varietäten sind andere Wörter üblich (z. B. {es|bueno}) – beides ist Standardsprache.',
   }),
 ];

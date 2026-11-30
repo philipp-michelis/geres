@@ -35,7 +35,7 @@ export const textL03: TextDoc = {
       es: 'No, a las seis trabajo. ¿Quedamos a las ocho?',
       de: 'Nein, um sechs arbeite ich. Treffen wir uns um acht?',
     },
-    { speaker: 'Elena', es: 'A las ocho no estudio. ¿Dónde?', de: 'Um acht lerne ich nicht. Wo?' },
+    { speaker: 'Elena', es: 'Vale, a las ocho. ¿Dónde?', de: 'Okay, um acht. Wo?' },
     { speaker: 'Lukas', es: 'En la universidad. ¿Vale?', de: 'In der Universität. Okay?' },
     { speaker: 'Elena', es: '¡Vale! A las ocho en la universidad.', de: 'Okay! Um acht in der Universität.' },
   ],
@@ -63,7 +63,7 @@ const exercises = [
     textId: textId(L),
     grammarIds: [GRAMMAR.fragen],
     prompt: 'Warum passt Lukas ein Treffen um sechs Uhr nicht?',
-    explanation: 'Lukas schreibt {es|No, a las seis trabajo.} Die Verneinung {es|no} steht vor der Information; {es|trabajo} ist die Begründung („ich arbeite“).',
+    explanation: 'Lukas schreibt {es|No, a las seis trabajo.} Das erste {es|No} heißt „nein“, danach nennt er den Grund: {es|a las seis trabajo} („um sechs arbeite ich“).',
     options: [
       opt('a', 'Lukas arbeitet um sechs.', 'Richtig: {es|a las seis trabajo}.', true),
       opt('b', 'Elena lernt um sechs.', 'Davon steht nichts im Text; Elena sagt nur, dass sie um acht nicht lernt.'),
@@ -111,7 +111,11 @@ const exercises = [
     explanation: '{es|Hoy no trabajo.} – die Verneinung steht direkt vor der Verbform. Die Zeitangabe {es|hoy} kann vorn oder hinten stehen: {es|No trabajo hoy.}',
     answer: {
       accepted: ['Hoy no trabajo'],
-      variants: [{ text: 'No trabajo hoy', note: 'Auch richtig: die Zeitangabe steht hinten.' }],
+      variants: [
+        { text: 'No trabajo hoy', note: 'Auch richtig: die Zeitangabe steht hinten.' },
+        { text: 'Yo no trabajo hoy', note: 'Mit {es|yo} ist der Satz richtig, klingt aber betonter („ich“ im Gegensatz zu anderen).' },
+        { text: 'Hoy yo no trabajo', note: 'Mit {es|yo} ist der Satz richtig, klingt aber betonter.' },
+      ],
       knownWrong: [
         { text: 'Hoy trabajo no', message: '{es|no} steht vor dem Verb, nicht dahinter.' },
         { text: 'Hoy no trabajar', message: 'Das Verb muss zur Person passen: {es|trabajo}, nicht der Infinitiv.' },
@@ -128,6 +132,7 @@ const exercises = [
     explanation: 'Im Spanischen zählt man von der vollen Stunde aus: 3:30 = {es|Son las tres y media}. Das deutsche „halb vier“ meint dieselbe Uhrzeit, wird aber von der kommenden Stunde aus gebildet.',
     answer: {
       accepted: ['Son las tres y media'],
+      variants: [{ text: 'Las tres y media', note: 'Als Kurzantwort ebenfalls richtig.' }],
       knownWrong: [
         { text: 'Son las cuatro y media', message: 'Das wäre 4:30. {es|y media} wird an die schon erreichte Stunde gehängt: 3:30 = {es|las tres y media}.' },
         { text: 'Es las tres y media', message: 'Ab zwei Uhr steht {es|son las} (Mehrzahl); nur bei eins heißt es {es|es la una}.' },
@@ -144,6 +149,7 @@ const exercises = [
     explanation: 'Bei „ein Uhr“ steht {es|es la una} (Einzahl), ab zwei Uhr {es|son las…}. Also: {es|Es la una y cuarto.}',
     answer: {
       accepted: ['Es la una y cuarto'],
+      variants: [{ text: 'La una y cuarto', note: 'Als Kurzantwort ebenfalls richtig.' }],
       knownWrong: [{ text: 'Son las una y cuarto', message: 'Bei eins steht die Einzahl: {es|Es la una y cuarto}.' }],
     },
   }),
@@ -206,10 +212,10 @@ const exercises = [
     grammarIds: [GRAMMAR.praesens, GRAMMAR.zahlen],
     prompt: 'Rufe in Gedanken eine Mitstudentin an und vereinbare ein Treffen. Sprich laut und schaue danach in den Mustertext.',
     role: 'Du rufst eine Mitstudentin an und vereinbarst ein Treffen.',
-    cues: ['{es|¿Quedamos …?}', '{es|¿A qué hora?}', '{es|A las … no …}', '{es|¿Vale?}'],
+    cues: ['{es|¿Quedamos …?}', '{es|A las … estudio / trabajo}', '{es|… no …}', '{es|¿Quedamos a las …? ¿Vale?}'],
     sample: {
-      es: 'Hola, Elena. ¿Quedamos hoy? ¿A qué hora? A las seis estudio. ¿Quedamos a las ocho? ¿Vale?',
-      de: 'Hallo, Elena. Treffen wir uns heute? Um wie viel Uhr? Um sechs lerne ich. Treffen wir uns um acht? Okay?',
+      es: 'Hola, Elena. ¿Quedamos hoy? A las seis estudio, pero a las ocho no estudio. ¿Quedamos a las ocho? ¿Vale?',
+      de: 'Hallo, Elena. Treffen wir uns heute? Um sechs lerne ich, aber um acht lerne ich nicht. Treffen wir uns um acht? Okay?',
     },
     checklist: [
       'Ich habe laut gesprochen und nicht nur gelesen.',
@@ -238,10 +244,10 @@ export const lesson03: Lesson = {
   estimatedMinutes: 55,
   textId: textId(L),
   vocabIds: vocabL03.map((v) => v.id),
-  grammarIds: [GRAMMAR.fragen, GRAMMAR.praesens, GRAMMAR.zahlen],
+  grammarIds: [GRAMMAR.fragen, GRAMMAR.praesens, GRAMMAR.zahlen, GRAMMAR.hayEstar],
   exerciseIds: exercises.map((e) => e.id),
   rights: RIGHTS,
-  review: review(),
+  review: review([], ['Lernbelastung: Zwölf Zahlen, drei Verbklassen im Präsens, Uhrzeit und Negation in einer Lektion; ob das für Lernende angemessen ist, ist noch nicht erprobt. Mögliche Entzerrung: -ir-Verben später einführen.']),
 };
 
 export const exercisesL03 = exercises;

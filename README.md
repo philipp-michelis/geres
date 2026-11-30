@@ -20,7 +20,7 @@ Was die App kann:
 
 Alle Bereiche verwenden dieselben Inhalts-IDs und denselben Lernstand: Eine Vokabel oder Aufgabe wird nie doppelt angelegt, nur weil man den Bereich wechselt.
 
-**Inhalt (Einstiegsmodul, kein vollständiger A1-Kurs, kein Sprachzertifikat):** 4 Lektionen · 98 eindeutige Wörter und Wendungen · 8 Grammatikartikel · 42 Übungen (Auswahl, Lücken, Kurzantwort, Satzordnung, Schreiben, Sprechen) · Texte mit 62, 80, 98 und 119 spanischen Wörtern. Alle Texte, Beispiele und Erklärungen sind neu verfasst (KI-unterstützt) und **noch nicht von Muttersprachlern, Lehrkräften oder Lernenden geprüft** – der Prüfstand steht in der App und in [docs/reviews/S01-content-review.md](docs/reviews/S01-content-review.md).
+**Inhalt (Einstiegsmodul, kein vollständiger A1-Kurs, kein Sprachzertifikat):** 4 Lektionen · 98 Vokabeleinträge (Wörter und Wendungen; Formen wie „él / ella“ sind in einem Eintrag gebündelt) · 8 Grammatikartikel · 42 Übungen (Auswahl, Lücken, Kurzantwort, Satzordnung, Schreiben, Sprechen) · Texte mit 62, 80, 98 und 119 spanischen Wörtern. Alle Texte, Beispiele und Erklärungen sind neu verfasst (KI-unterstützt) und **noch nicht von Muttersprachlern, Lehrkräften oder Lernenden geprüft** – der Prüfstand steht in der App und in [docs/reviews/S01-content-review.md](docs/reviews/S01-content-review.md).
 
 **Ohne Konto, Backend, Tracking, KI-API und bezahlten Dienst.** Der Lernstand liegt in IndexedDB im Browser und ist an Browser und Gerät gebunden; der Export ist die Sicherung.
 
