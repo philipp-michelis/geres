@@ -1,6 +1,6 @@
 import { vocab, vocabId } from '../builders.ts';
 
-/** Lektion 2 – Ein Zimmer und seine Umgebung (22 Einträge). */
+/** Lektion 2 – Ein Zimmer und seine Umgebung (24 Einträge). */
 export const vocabL02 = [
   vocab(vocabId('habitacion', 1), 2, {
     es: 'la habitación', de: 'das Zimmer', pos: 'nomen', gender: 'f', plural: 'las habitaciones',
@@ -128,6 +128,16 @@ export const vocabL02 = [
     es: 'pero', de: 'aber', pos: 'konjunktion',
     example: ['La habitación es pequeña, pero es barata.', 'Das Zimmer ist klein, aber günstig.'],
     context: 'Vor {es|pero} steht im Spanischen ein Komma.',
+  }),
+  vocab(vocabId('preguntas', 6), 2, {
+    es: '¿cómo?', de: 'wie?', pos: 'fragewort', acceptDe: ['wie'],
+    example: ['¿Cómo es la habitación?', 'Wie ist das Zimmer?'],
+    context: 'Fragt nach der Art oder Beschaffenheit: {es|¿Cómo es…?} Mit Akzent; {es|como} ohne Akzent ist ein anderes Wort.',
+  }),
+  vocab(vocabId('preguntas', 7), 2, {
+    es: '¿dónde?', de: 'wo?', pos: 'fragewort', acceptDe: ['wo'],
+    example: ['¿Dónde está la cocina?', 'Wo ist die Küche?'],
+    context: 'Fragt nach dem Ort; die Antwort steht mit {es|estar}: {es|¿Dónde está…?} Aus {es|¿de dónde?} (woher?) schon bekannt.',
   }),
   vocab(vocabId('preguntas', 3), 2, {
     es: '¿qué?', de: 'was?', pos: 'fragewort', acceptDe: ['was', 'welche', 'welcher', 'welches'],

@@ -387,6 +387,15 @@ export class LearningStore {
     this.set({ snapshots, device, save: { state: 'saved', at: this.clock().now } });
   }
 
+  /** Inhalt einer gespeicherten Sicherung (zum Herunterladen). */
+  async snapshotJson(snapshotId: string): Promise<string | null> {
+    try {
+      return (await this.repo.getSnapshot(snapshotId))?.json ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   private exportMeta(): ExportMeta {
     return { appVersion: this.appVersion, courseId: this.index.course.id, contentVersion: this.index.course.contentVersion };
   }
