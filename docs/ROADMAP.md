@@ -49,12 +49,12 @@ Die Webbeta wartet nicht auf B1/B2 oder die mobilen Apps. Version 1.0 bezeichnet
 
 - **Keine fachkundige menschliche Prüfung** (Muttersprachler/Lehrkraft) und **keine Erprobung mit Lernenden**; der Prüfstand der Inhalte bleibt `reviewed-with-findings` mit ausdrücklich offenen Punkten.
 - Keine Prüfung in Firefox und Safari, auf iOS und auf echten Android-Geräten; keine Prüfung mit Screenreadern (NVDA, VoiceOver, TalkBack); keine manuelle Bedienung auf einem physischen Smartphone.
-- Die GitHub-Workflows (`ci.yml`, `deploy-pages.yml`) wurden nicht ausgeführt, die Action-Versionen nicht online geprüft; es gibt **keine veröffentlichte Website** und keine öffentliche Vorschau-URL.
+- `ci.yml` lief auf der PR zu Sitzung 01 erfolgreich (Jobs `check` und `e2e`). **`deploy-pages.yml` wurde nicht ausgeführt**, ebenso wenig die Pages-Actions; ob neuere Hauptversionen der Actions existieren, wurde nicht geprüft. Es gibt **keine veröffentlichte Website** und keine öffentliche Vorschau-URL.
 - Die Vorlesehilfe wurde nicht mit einer echten lokalen spanischen Stimme getestet.
 - Keine kuratierten Audios, keine Aussprachebewertung (Sitzung 04); Lizenzentscheidung für Code und Inhalte (vor Sitzung 05).
 - Der Kurs ist ein Einstiegsmodul mit vier Lektionen – kein vollständiger A1-Kurs.
 
-**Konkrete Aufgaben für Sitzung 02** (aus Prüfung und Tests abgeleitet): Fachprüfung und persönlicher Testdurchlauf mit Rückmeldung einholen; Belastung durch neue Formen in Lektion 1 (sieben Pronomen + `ser`) und Lektion 3 (zwölf Zahlen + drei Verbklassen) prüfen und ggf. entzerren; Tastaturbedienung des Lesetextes verbessern (viele Wortschaltflächen); Such-/Filterfunktion und gezielte Fehlerwiederholung nur dort ergänzen, wo sie den Einstieg konkret verbessert; Browser-/Gerätetests (Firefox, Safari, Android) und Screenreader-Durchlauf; Workflows einmal real ausführen.
+**Konkrete Aufgaben für Sitzung 02** (aus Prüfung und Tests abgeleitet): Fachprüfung und persönlicher Testdurchlauf mit Rückmeldung einholen; Belastung durch neue Formen in Lektion 1 (sieben Pronomen + `ser`) und Lektion 3 (zwölf Zahlen + drei Verbklassen) prüfen und ggf. entzerren; Tastaturbedienung des Lesetextes verbessern (viele Wortschaltflächen); Such-/Filterfunktion und gezielte Fehlerwiederholung nur dort ergänzen, wo sie den Einstieg konkret verbessert; Browser-/Gerätetests (Firefox, Safari, Android) und Screenreader-Durchlauf; `deploy-pages.yml` einmal real ausführen (Pages-Einstellungen vorausgesetzt).
 
 ## Sitzung 02 – Einstiegsmodul prüfen und verbessern
 
