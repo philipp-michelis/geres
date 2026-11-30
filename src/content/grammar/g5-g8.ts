@@ -65,7 +65,7 @@ export const grammarHayEstar: GrammarArticle = {
     },
     {
       type: 'warn',
-      text: 'Die oft gehörte Faustregel „ser = dauerhaft, estar = vorübergehend“ führt in die Irre. {es|La universidad está en Madrid.} gilt dauerhaft – trotzdem steht {es|estar}, weil es um den Ort geht. {es|Elena es estudiante.} ist nicht für immer – trotzdem steht {es|ser}, weil es um Identität oder Beruf geht. Frage dich lieber: Geht es um Existenz, um Ort oder um die Art des Dinges?',
+      text: 'Die oft gehörte Faustregel „{es|ser} = dauerhaft, {es|estar} = vorübergehend“ führt in die Irre. {es|La universidad está en Madrid.} gilt dauerhaft – trotzdem steht {es|estar}, weil es um den Ort geht. {es|Elena es estudiante.} ist nicht für immer – trotzdem steht {es|ser}, weil es um Identität oder Beruf geht. Frage dich lieber: Geht es um Existenz, um Ort oder um die Art des Dinges?',
     },
     {
       type: 'p',
