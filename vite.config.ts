@@ -1,0 +1,48 @@
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { defineConfig } from 'vitest/config';
+
+// GitHub Pages liefert das Projekt unter /geres/ aus. Der Basispfad gilt konsistent für
+// Assets, Manifest, Service Worker und Router (Hash-Router: kein serverseitiges Umleiten nötig).
+const base = process.env.GERES_BASE ?? '/geres/';
+
+export default defineConfig({
+  base,
+  plugins: [
+    react(),
+    VitePWA({
+      // 'prompt': Eine neue Version wird erst auf Klick aktiviert – laufende Eingaben bleiben unberührt.
+      registerType: 'prompt',
+      injectRegister: false,
+      manifest: {
+        id: base,
+        name: 'geres – Spanisch für Deutschsprachige',
+        short_name: 'geres',
+        description: 'Spanisch lernen mit Lektionen, Texten, Grammatik und Vokabeltrainer.',
+        lang: 'de',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        background_color: '#fbfaf6',
+        theme_color: '#1f3a68',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        cleanupOutdatedCaches: true,
+        navigateFallback: 'index.html',
+        skipWaiting: false,
+        clientsClaim: false,
+      },
+    }),
+  ],
+  build: { target: 'es2022', sourcemap: false },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
+});
