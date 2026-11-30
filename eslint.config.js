@@ -11,7 +11,7 @@ const browserOnly = [
 ].map((name) => ({ name, message: 'Domäne und Inhalte bleiben frei von Browser-/DOM-APIs (siehe docs/ARCHITECTURE.md).' }));
 
 export default defineConfig(
-  { ignores: ['dist', 'node_modules', 'coverage', 'playwright-report', 'test-results', 'public'] },
+  { ignores: ['dist', 'dist-preview', 'node_modules', 'coverage', 'playwright-report', 'test-results', 'public'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
