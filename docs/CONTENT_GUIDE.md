@@ -56,6 +56,8 @@ Vokabeleinträge enthalten spanisches Wort oder Wendung, deutsche Bedeutung, Wor
 
 Übungen speichern Aufgabenart, Lernziel, Lösung beziehungsweise Bewertungsraster, erlaubte Varianten, Erklärung und benötigte Inhaltsreferenzen. Lesereihenfolge, Darstellungsform und Lernfortschritt bleiben von der fachlichen Inhaltsidentität getrennt.
 
+Die technische Umsetzung dieser Regeln (Schema, Validierung, lexikalische Progressionsprüfung, Neuanlage von Lektionen) beschreibt [AUTHORING.md](AUTHORING.md); geprüft wird sie durch `npm run validate:content`.
+
 ## 5. Antwortprüfung und Lernstand
 
 Automatische Bewertung ist auf geschlossene oder klar begrenzte Antworten beschränkt. Normalisierung darf Unicode-Darstellung, überflüssige Leerzeichen und aufgabenabhängig Großschreibung berücksichtigen. Sie darf Akzente oder `ñ` nicht pauschal entfernen. `sí/si`, `él/el` oder `está/esta` können verschiedene Funktionen haben. Erlaubte Antworten und Orthografietoleranzen werden je Aufgabe festgelegt.

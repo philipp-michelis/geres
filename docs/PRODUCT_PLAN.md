@@ -1,6 +1,6 @@
 # Produktplan
 
-Stand: 30. November 2026. Status: initiale Planung, noch keine Implementierung.
+Stand: 30. November 2026. Status: Planung; die erste Webversion (Sitzung 01) ist implementiert – siehe [README](../README.md) und [Roadmap](ROADMAP.md). Dieses Dokument bleibt die Planungsgrundlage, Abweichungen der Umsetzung stehen in [ARCHITECTURE.md](ARCHITECTURE.md) §9.
 
 ## 1. Ziel und Zielgruppe
 

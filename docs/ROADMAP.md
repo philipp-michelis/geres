@@ -1,6 +1,6 @@
 # Sitzungsroadmap
 
-Stand: 30. November 2026. **Alle Implementierungssitzungen sind noch offen.** Diese Roadmap ist die Arbeitsplanung für die derzeit beabsichtigte Produktentwicklung, keine Sammlung schon ausgelieferter Funktionen.
+Stand: 30. November 2026. **Sitzung 01 ist umgesetzt und geprüft (Umfang und Grenzen siehe unten); alle übrigen Sitzungen sind offen.** Diese Roadmap ist die Arbeitsplanung für die beabsichtigte Produktentwicklung. Als erledigt gilt nur, was tatsächlich geprüft wurde.
 
 ## Vorgehen
 
@@ -12,8 +12,8 @@ Die zehn Sitzungen sind fachlich abgegrenzte Arbeitspakete. Besonders umfangreic
 
 | Sitzung | Ergebnis | Voraussetzung | Status |
 | --- | --- | --- | --- |
-| 01 | Nutzbare Webgrundlage mit vier A1-Einstiegslektionen | Planungsdokumente | Offen – nächste Sitzung |
-| 02 | Inhaltlich und technisch überprüfter Einstieg; Fehler und Bedienprobleme behoben | 01 | Offen |
+| 01 | Nutzbare Webgrundlage mit vier A1-Einstiegslektionen | Planungsdokumente | **Umgesetzt** (PR zur Review; Restarbeit siehe „Stand Sitzung 01“) |
+| 02 | Inhaltlich und technisch überprüfter Einstieg; Fehler und Bedienprobleme behoben | 01 | Offen – nächste Sitzung |
 | 03 | Systematisch erweiterter A1-Kurs mit wiederkehrenden Aufgaben und Wiederholung | 02 | Offen |
 | 04 | Qualifizierte Hörmaterialien und gezielte mündliche Übung im A1-Kurs | 03; Audioarbeit kann früher beginnen | Offen |
 | 05 | Persönlich erprobte, öffentlich nutzbare kostenlose Webbeta | 02–04 | Offen |
@@ -32,6 +32,29 @@ Die Webbeta wartet nicht auf B1/B2 oder die mobilen Apps. Version 1.0 bezeichnet
 **Umsetzung:** React/TypeScript/Vite, responsive Oberfläche, fünf miteinander verbundene Lernbereiche, validierbare Inhalte mit stabilen IDs, vier A1-Einstiegslektionen, 80–100 eindeutige Wörter/Wendungen, acht kurze Grammatikartikel und ein kleiner Satz wiederverwendbarer Aufgabentypen. Lokaler Lernstand, gespeicherte Schreibentwürfe, begrenzte automatische Antwortprüfung, Selbstreflexion für freie Aufgaben, einfache dokumentierte Wiederholungsplanung sowie versionierter Export/Import. Offlinebetrieb für das erste Modul nach erfolgreichem Erstladen. Cloud-Vorschau und statisch auslieferbarer Produktionsbuild.
 
 **Fertig, wenn:** Eine Person eine Lektion bearbeiten, in Grammatik/Vokabeln wechseln, ihre eigene Nachricht speichern, den Browser neu öffnen und weiterlernen kann. Ein Export lässt sich in einen leeren Lernstand importieren; ein ungültiger Import beschädigt keine Daten. Der Offline-Neustart und der Build unter dem vorgesehenen Projekt-Unterpfad sind geprüft. Inhalte und Anzeigen behaupten keinen vollständigen A1-Abschluss.
+
+### Stand Sitzung 01 (30. November 2026)
+
+**Erledigt und geprüft** (Details und Befehle: [DEVELOPMENT.md](DEVELOPMENT.md) §10):
+
+- Web-App (React/TypeScript/Vite, statischer Build unter `/geres/`, installierbare PWA) mit den fünf verbundenen Bereichen Lernen, Texte, Vokabeln, Grammatik und Mein Lernen; gemeinsame Inhalts-IDs und ein gemeinsamer Lernstand.
+- Vier Lektionen, 98 eindeutige Wörter und Wendungen, acht Grammatikartikel, 42 Übungen (Auswahl, Lücken, Kurzantwort, Satzordnung, Schreiben, Sprechen als Selbstübung); alles neu verfasst, mit Herkunfts-, Rechte- und Prüfangaben.
+- Antwortprüfung mit Akzent-/`ñ`-/Variantenlogik, einfache dokumentierte Wiederholungsplanung mit testbarer Zeit, fortsetzbare Wiederholungssitzungen, lokale Speicherung in IndexedDB, Schreibentwürfe, Selbsteinschätzung.
+- Versionierter Export/Import mit vollständiger Vorabprüfung, Vorschau, ausdrücklicher Bestätigung, verifizierter Sicherung vor dem Ersetzen und atomarem Ersetzen; unbekannte Inhalts-IDs bleiben erhalten.
+- Offline-Neustart des Produktionsbuilds (Chromium), Update nur auf Klick ohne Verlust laufender Eingaben, Direktaufruf/Neuladen unter `/geres/`.
+- 178 Unit-/Inhaltstests, 17 Browsertests (Desktop und Smartphone-Viewport), axe-Prüfung aller Hauptseiten; Typprüfung, Lint und Produktionsbuild ohne Fehler.
+- Eigene sprachlich-didaktische Durchsicht und eine KI-Gegenprüfung in einem getrennten Kontext ([reviews/S01-content-review.md](reviews/S01-content-review.md)).
+
+**Offen – nicht erledigt und nicht als erledigt zu behandeln:**
+
+- **Keine fachkundige menschliche Prüfung** (Muttersprachler/Lehrkraft) und **keine Erprobung mit Lernenden**; der Prüfstand der Inhalte bleibt `reviewed-with-findings` mit ausdrücklich offenen Punkten.
+- Keine Prüfung in Firefox und Safari, auf iOS und auf echten Android-Geräten; keine Prüfung mit Screenreadern (NVDA, VoiceOver, TalkBack); keine manuelle Bedienung auf einem physischen Smartphone.
+- Die GitHub-Workflows (`ci.yml`, `deploy-pages.yml`) wurden nicht ausgeführt, die Action-Versionen nicht online geprüft; es gibt **keine veröffentlichte Website** und keine öffentliche Vorschau-URL.
+- Die Vorlesehilfe wurde nicht mit einer echten lokalen spanischen Stimme getestet.
+- Keine kuratierten Audios, keine Aussprachebewertung (Sitzung 04); Lizenzentscheidung für Code und Inhalte (vor Sitzung 05).
+- Der Kurs ist ein Einstiegsmodul mit vier Lektionen – kein vollständiger A1-Kurs.
+
+**Konkrete Aufgaben für Sitzung 02** (aus Prüfung und Tests abgeleitet): Fachprüfung und persönlicher Testdurchlauf mit Rückmeldung einholen; Belastung durch neue Formen in Lektion 1 (sieben Pronomen + `ser`) und Lektion 3 (zwölf Zahlen + drei Verbklassen) prüfen und ggf. entzerren; Tastaturbedienung des Lesetextes verbessern (viele Wortschaltflächen); Such-/Filterfunktion und gezielte Fehlerwiederholung nur dort ergänzen, wo sie den Einstieg konkret verbessert; Browser-/Gerätetests (Firefox, Safari, Android) und Screenreader-Durchlauf; Workflows einmal real ausführen.
 
 ## Sitzung 02 – Einstiegsmodul prüfen und verbessern
 

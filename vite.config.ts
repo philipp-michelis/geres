@@ -13,6 +13,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // Einzeldatei-Vorschau (scripts/build-preview.mjs): kein Service Worker
+      disable: process.env.GERES_PREVIEW === '1',
       // 'prompt': Eine neue Version wird erst auf Klick aktiviert – laufende Eingaben bleiben unberührt.
       registerType: 'prompt',
       injectRegister: false,

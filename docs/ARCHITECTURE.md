@@ -1,6 +1,6 @@
 # Architektur von geres
 
-Status: Architekturvorschlag für die erste Implementierung. Dieses Dokument beschreibt die geplante Lösung; eine implementierte Anwendung oder ein veröffentlichtes Hosting wird damit nicht behauptet.
+Status: Architekturvorschlag für die erste Implementierung, in Sitzung 01 umgesetzt. Abschnitte 1–8 beschreiben die geplante Lösung; **Abschnitt 9 hält fest, was tatsächlich umgesetzt wurde und wo die Umsetzung abweicht** (Details: [DEVELOPMENT.md](DEVELOPMENT.md)). Ein veröffentlichtes Hosting wird nicht behauptet.
 
 ## 1. Ausgangspunkt und technische Entscheidung
 
@@ -59,6 +59,19 @@ GitHub Pages ist ein möglicher erster statischer Host. Beim Projektpfad `/geres
 
 Die Android-Entscheidung fällt in S07 anhand der erprobten Web-App. Capacitor bietet eine native App-Hülle mit Weboberfläche und Zugriff auf Gerätefunktionen. Expo beziehungsweise React Native ermöglicht eine native Oberfläche, erfordert aber eine passende UI-Implementierung; vorhandenes HTML wird nicht automatisch zu nativen Bedienelementen. Beide Wege können Inhalte und plattformunabhängige Lernlogik verwenden. Heute werden keine Mobile-Gerüste angelegt.
 
+### Capacitor-Hülle oder native Oberfläche – der Unterschied
+
+Für Android (Sitzung 07) und iOS (Sitzung 10) gibt es zwei verschiedene Wege, die nicht dasselbe sind:
+
+| | **Capacitor** (App mit Weboberfläche) | **Expo / React Native** (echte native Oberfläche) |
+| --- | --- | --- |
+| Was läuft | Die vorhandene React-Weboberfläche in einer nativen App-Hülle (WebView) | Eine eigene Oberfläche aus nativen Bedienelementen (`View`, `Text`, …) |
+| Wiederverwendung | Praktisch die gesamte Web-App; nur gezielte native Anpassungen (Dateien, Teilen, Statusleiste, Zurück-Taste) | Nur der plattformunabhängige Kern (`src/domain`, `src/content`, Datenformate); **die Oberfläche muss neu gebaut werden** – vorhandenes HTML/CSS wird nicht automatisch zu nativen Elementen |
+| Speicher | IndexedDB der WebView oder ein Capacitor-Plugin hinter `ProgressRepository` | ein nativer Speicheradapter hinter `ProgressRepository` (z. B. SQLite) |
+| Aufwand und Risiko | geringer; Aussehen und Verhalten bleiben Web | höher; dafür plattformgerechte Bedienung und Gesten |
+
+Die Entscheidung fällt in Sitzung 07 anhand der erprobten Web-App und der gewünschten Bedienung; in Sitzung 01 wurde **kein** Mobile-Gerüst angelegt. Die Trennung von Kern und Oberfläche (§2) macht beide Wege möglich: Der Kern ist ohne DOM/React/IndexedDB kompilierbar (durch `tsconfig.domain.json` erzwungen), und die Speicherschnittstelle `ProgressRepository` ist der Austauschpunkt.
+
 ## 8. Bedienbarkeit und gezielte Prüfung
 
 Die Oberfläche benötigt Tastaturbedienung, sichtbaren Fokus, beschriftete Eingaben, verständliche Fehlermeldungen, ausreichenden Kontrast und brauchbare Darstellung bei vergrößerter Schrift. Spanische Textpassagen erhalten passende Sprachkennzeichnung. Eine Zertifizierung wird daraus nicht abgeleitet.
@@ -71,6 +84,21 @@ Die Oberfläche benötigt Tastaturbedienung, sichtbaren Fokus, beschriftete Eing
 | Export und Import | Vollständige Wiederherstellung; kaputte Dateien verändern keine Daten. |
 | Offline-Neustart und Update | Erstes Modul funktioniert; Aktualisierung erhält Lernstand und aktive Eingaben. |
 | Produktionspfad und Mobilansicht | Direktaufruf, Reload, Navigation und Eingaben funktionieren unter `/geres/`. |
+
+## 9. Umsetzungsstand Sitzung 01 und Abweichungen
+
+Umgesetzt entsprechend den Abschnitten 1–8: React/TypeScript/Vite-PWA mit der Verzeichnisstruktur aus §2, getypte Inhalte mit stabilen IDs (§3), IndexedDB-Speicher mit Entwürfen, Wiederholungszustand und Einstellungen (§4), versionierter Export mit vollständiger Vorabprüfung, Sicherung vor dem Ersetzen und atomarem Import (§5), Offline-Betrieb mit bestätigter Bereitschaft und Update nur auf Klick (§6) sowie Basispfad `/geres/` mit Hash-Router (§7).
+
+Abweichungen und Ergänzungen:
+
+- **TypeScript 6.0 statt 7.0**, weil `typescript-eslint` TS 7 noch nicht unterstützt; **Playwright 1.63.0** passend zum vorinstallierten Browser.
+- **Eigener Hash-Router** statt einer Routing-Bibliothek.
+- **Zusätzliches Antwortverdikt `incomplete`** (z. B. Nomen ohne Artikel).
+- **Unbekannte IDs** werden nicht in einen eigenen Speicher verschoben, sondern bleiben in ihren Speichern und werden nur zur Laufzeit herausgefiltert; der Export nimmt sie unverändert mit.
+- **Zusätzliche Gerätedaten** (`device`: Offline-Bereitschaft, letzter Export/Import) werden bewusst nicht exportiert.
+- **Update-Ablauf:** `clientsClaim: true` und ein eigener Neustart bei `controllerchange` nach der Bestätigung, weil `workbox-window` allein eine seit der Erstinstallation offene Seite nicht neu lädt (durch den Update-Test gefunden).
+- **Glossar:** zeigt nur Einträge der Lektion des Textes oder früherer Lektionen; Mehrwort-Wendungen erscheinen nur bei zusammenhängendem Vorkommen.
+- **Nicht umgesetzt (bewusst, spätere Sitzungen):** kuratierte Audios, Aussprachebewertung, Mobile-Gerüste, öffentliches Hosting.
 
 ## Technische Quellen
 
