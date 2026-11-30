@@ -60,7 +60,7 @@ export interface VocabEntry extends Versioned {
   es: string;
   de: string;
   pos: WordClass;
-  gender?: 'm' | 'f';
+  gender?: 'm' | 'f' | 'mf';
   plural?: string;
   /** Zulässige deutsche Antworten beim Abruf Spanisch → Deutsch (inkl. `de`). */
   acceptDe: string[];
