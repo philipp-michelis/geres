@@ -1,0 +1,84 @@
+# Architektur von geres
+
+Status: Architekturvorschlag für die erste Implementierung. Dieses Dokument beschreibt die geplante Lösung; eine implementierte Anwendung oder ein veröffentlichtes Hosting wird damit nicht behauptet.
+
+## 1. Ausgangspunkt und technische Entscheidung
+
+geres startet als statisch auslieferbare Web-App mit React, TypeScript und Vite. Die Anwendung soll auf Desktop und Smartphone gut lesbar und bedienbar sein und nach dem Laden des ersten Lernmoduls offline weiterarbeiten. Die Cloud-Umgebung ist der Entwicklungsarbeitsplatz von Claude Code. Persönliche Lernstände benötigen dafür keinen Cloud-Dienst.
+
+Zum Sitzungsbeginn werden aktuelle, miteinander kompatible stabile Bibliotheksversionen geprüft, installiert und durch ein Lockfile festgehalten. Ein dokumentierter Installations- und Buildweg genügt. Backend, Benutzerkonten, Analytics und externe KI-Dienste gehören nicht zum ersten Umfang. Die erste Implementierung umfasst vier vollständige A1-Einstiegslektionen, 80–100 lexikalische Einträge und acht Grammatikartikel.
+
+## 2. Verständliche Struktur und wiederverwendbarer Kern
+
+Eine einzelne Anwendung mit wenigen klaren Verzeichnissen reicht aus:
+
+| Bereich | Verantwortung |
+| --- | --- |
+| `src/app` | Navigation, Bildschirmzusammensetzung und globale Einstellungen |
+| `src/features` | Lektionen, Textarbeit, Grammatik, Vokabeltraining und Lernübersicht |
+| `src/domain` | Lernstandmodelle, Antwortbewertung und Wiederholungsplanung in reinem TypeScript |
+| `src/content` | Kursdaten, Inhaltsreferenzen und Schemaprüfung |
+| `src/platform` | Browserzugriffe für Speicherung, Dateien und optionale Sprachausgabe |
+| `src/ui` | Gemeinsam verwendete zugängliche Oberflächenelemente |
+
+Die Domäne importiert weder React noch DOM- oder IndexedDB-APIs. Bildschirmkomponenten verwenden einen kleinen Speicheradapter, beispielsweise `ProgressRepository`, statt Datenbankzugriffe zu verteilen. Zusätzliche Abstraktionen entstehen erst bei einem konkreten Bedarf. Ein Monorepo oder parallele Mobile-Projekte sind zunächst unnötig.
+
+## 3. Inhaltsmodell und fachliche Daten
+
+Lektionen, Texte, Übungen, Vokabeln und Grammatikartikel erhalten dauerhafte IDs. Das Schema prüft Pflichtfelder, erlaubte Aufgabentypen, eindeutige IDs und auflösbare Verweise. Ein Inhaltseintrag enthält seine Revision, Lernziele, Niveauzuordnung und erforderliche Quellen- beziehungsweise Lizenzhinweise. Die Zuordnung zu A1 beschreibt den vorgesehenen Schwierigkeitsbereich und keine zertifizierte Kompetenz.
+
+Bewertungsregeln gehören zur jeweiligen Aufgabe: zulässige Antworten, Normalisierung und passende Rückmeldung. Spanische Akzente und `ñ` dürfen nicht pauschal entfernt werden. Bei freien Texten werden Entwurf, Musterlösung und Selbstbewertung getrennt gespeichert. Eine Selbstbewertung erscheint nicht als objektiv nachgewiesene Sprachbeherrschung.
+
+Fortschritt verweist auf Inhalts-IDs statt auf Positionen in Listen. Eine redaktionelle Korrektur setzt deshalb keine gesamte Lektion zurück. Bei fachlich veränderten Übungen entscheidet eine dokumentierte Migrationsregel, ob bisherige Versuche weiter gelten. Entfernte Inhalte dürfen gespeicherte Daten nicht still löschen; nicht zuordenbare Einträge bleiben beim Export erhalten. Datenformatversion und Inhaltsversion werden getrennt geführt.
+
+## 4. Lernstand, Entwürfe und Wiederholung
+
+IndexedDB speichert Fortschritt, Übungsversuche, Wiederholungszustand, Einstellungen und Schreibentwürfe. Änderungen an Entwürfen werden verzögert zusammengefasst gespeichert; Navigation und kontrolliertes Verlassen eines Editors lösen zusätzlich einen Speicherabschluss aus. Die Oberfläche zeigt ausstehende oder fehlgeschlagene Speicherung an. Ein Browserabsturz kann letzte noch ungespeicherte Eingaben verlieren; ein grüner Speicherstatus darf deshalb erst nach erfolgreichem Schreiben erscheinen.
+
+Browserdaten sind geräte- und browserbezogen. Sie können durch Nutzende oder den Browser gelöscht werden. Eine Anfrage auf persistenten Speicher ist eine Ergänzung, kein Ersatz für Export. Private Browserfenster und Speicherfehler müssen verständliche Hinweise auslösen, soweit diese Zustände zuverlässig erkennbar sind.
+
+Der erste Wiederholungsalgorithmus bleibt klein und dokumentiert: wenige Bewertungen wie „erneut“, „schwer“ und „gewusst“, festgelegte Intervallregeln und eindeutig gespeicherte Fälligkeiten. Er wird nicht als FSRS bezeichnet. Zeit wird als Parameter eingebracht, damit Tageswechsel und Fälligkeit reproduzierbar prüfbar sind. Ein späterer Algorithmuswechsel muss vorhandene Zustände migrieren können; UI und Inhaltsmodell hängen nicht an seiner internen Berechnung.
+
+## 5. Vollständiger Export und sicherer Import
+
+Ein versioniertes JSON-Format enthält alle persönlichen Lerninformationen einschließlich Entwürfen und Wiederholungszustand. Ein Export muss wieder einlesbar sein, ohne dass derselbe Browser oder dieselbe Sitzung erforderlich ist.
+
+Vor einem Import werden Dateigröße, Formatversion, Struktur, Wertebereiche, doppelte IDs und Inhaltsreferenzen vollständig geprüft. Unbekannte zukünftige Formatversionen werden verständlich abgelehnt. Syntaktisch gültige, aber im aktuellen Kursbestand unbekannte Inhalts-IDs aus kompatiblen Sicherungen werden in der Vorschau als nicht zuordenbar ausgewiesen: Ihr Fortschritt bleibt zum späteren Export erhalten, fließt jedoch nicht in aktuelle Übungen oder Fortschrittsanzeigen ein. Sie allein blockieren den Import nicht. Ungültige Strukturen oder Werte werden dagegen abgewiesen. Texte werden als Daten behandelt; importiertes HTML oder Skriptcode wird nicht ausgeführt.
+
+Die erste Version bietet eine klar bezeichnete Wiederherstellung, keine undurchsichtige Zusammenführung. Vor dem Ersetzen zeigt sie eine Vorschau der enthaltenen Daten mit dem Hinweis auf die Ersetzung. Sie erzeugt eine wiederherstellbare Sicherung des bisherigen Zustands, etwa als rückspielbaren lokalen Snapshot, bietet zusätzlich den JSON-Export an und verlangt anschließend eine ausdrückliche Bestätigung. Scheitert die Sicherung oder Validierung, bleibt der aktuelle Zustand erhalten. Das eigentliche Ersetzen erfolgt atomar in einer Transaktion. Fehler dürfen weder Teilimporte noch eine falsche Erfolgsmeldung hinterlassen.
+
+## 6. Offline-Betrieb und Aktualisierungen
+
+Der Service Worker speichert Anwendung und erstes Lernmodul nach erfolgreichem Download. Dazu gehören die benötigten Texte, Übungen, Schriftdateien und sonstigen Assets. Die App kennzeichnet, wann dieses Modul offline verfügbar ist. Erstbesuche ohne Verbindung oder noch nicht gespeicherte Zusatzinhalte bekommen einen verständlichen Zustand.
+
+Caches erhalten Versionen. Eine neue App-Version wird erst nach vollständiger Bereitstellung aktiviert; laufende Übungen und offene Editoren werden nicht ungefragt neu geladen. Inhalts- und Datenmigrationen dürfen gespeicherte Fortschritte nicht zurücksetzen. Optionale Browser-Sprachausgabe gilt nicht als garantiert offline verfügbarer Hörunterricht: Stimmen hängen vom Gerät ab und können entfernte Dienste verwenden. Ohne geeignete lokale Stimme bleibt die Funktion entbehrlich.
+
+## 7. Auslieferung und mobile Perspektive
+
+GitHub Pages ist ein möglicher erster statischer Host. Beim Projektpfad `/geres/` müssen Vite-Basispfad, Router, Asset-URLs, Manifest und Service-Worker-Scope zusammenpassen. Hash-Routing ist eine einfache mögliche Lösung für direkte Aufrufe ohne serverseitige Umleitung. Cloud-Vorschau und Produktionsbuild werden getrennt dokumentiert. Ein manuell auslösbarer Deployment-Workflow darf vorbereitet werden; erfolgreiches Hosting wird erst nach tatsächlich geprüftem Deployment gemeldet.
+
+Die Android-Entscheidung fällt in S07 anhand der erprobten Web-App. Capacitor bietet eine native App-Hülle mit Weboberfläche und Zugriff auf Gerätefunktionen. Expo beziehungsweise React Native ermöglicht eine native Oberfläche, erfordert aber eine passende UI-Implementierung; vorhandenes HTML wird nicht automatisch zu nativen Bedienelementen. Beide Wege können Inhalte und plattformunabhängige Lernlogik verwenden. Heute werden keine Mobile-Gerüste angelegt.
+
+## 8. Bedienbarkeit und gezielte Prüfung
+
+Die Oberfläche benötigt Tastaturbedienung, sichtbaren Fokus, beschriftete Eingaben, verständliche Fehlermeldungen, ausreichenden Kontrast und brauchbare Darstellung bei vergrößerter Schrift. Spanische Textpassagen erhalten passende Sprachkennzeichnung. Eine Zertifizierung wird daraus nicht abgeleitet.
+
+| Prüfung | Erwartetes Ergebnis |
+| --- | --- |
+| Inhaltsvalidierung | Alle veröffentlichten Referenzen und Antwortregeln sind gültig. |
+| Bewertung und Wiederholung | Varianten, Akzente und Fälligkeiten verhalten sich nachvollziehbar. |
+| Speichern und Neustart | Fortschritt und bestätigte Entwürfe bleiben erhalten. |
+| Export und Import | Vollständige Wiederherstellung; kaputte Dateien verändern keine Daten. |
+| Offline-Neustart und Update | Erstes Modul funktioniert; Aktualisierung erhält Lernstand und aktive Eingaben. |
+| Produktionspfad und Mobilansicht | Direktaufruf, Reload, Navigation und Eingaben funktionieren unter `/geres/`. |
+
+## Technische Quellen
+
+- [Vite: statisches Deployment](https://vite.dev/guide/static-deploy)
+- [GitHub: GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- [MDN: IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+- [MDN: Speicherpersistenz und Löschkriterien](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+- [MDN: Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers)
+- [MDN: lokale und entfernte Sprachdienste](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService)
+- [Capacitor: Architektur und Einführung](https://capacitorjs.com/docs)
+- [Expo: Web und plattformübergreifende Komponenten](https://docs.expo.dev/workflow/web/)
