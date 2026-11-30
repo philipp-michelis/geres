@@ -12,7 +12,7 @@ Die zehn Sitzungen sind fachlich abgegrenzte Arbeitspakete. Besonders umfangreic
 
 | Sitzung | Ergebnis | Voraussetzung | Status |
 | --- | --- | --- | --- |
-| 01 | Nutzbare Webgrundlage mit vier A1-Einstiegslektionen | Planungsdokumente | **Umgesetzt** (PR zur Review; Restarbeit siehe „Stand Sitzung 01“) |
+| 01 | Nutzbare Webgrundlage mit vier A1-Einstiegslektionen | Planungsdokumente | **Umgesetzt**, Review ausstehend (Restarbeit siehe „Stand Sitzung 01“) |
 | 02 | Inhaltlich und technisch überprüfter Einstieg; Fehler und Bedienprobleme behoben | 01 | Offen – nächste Sitzung |
 | 03 | Systematisch erweiterter A1-Kurs mit wiederkehrenden Aufgaben und Wiederholung | 02 | Offen |
 | 04 | Qualifizierte Hörmaterialien und gezielte mündliche Übung im A1-Kurs | 03; Audioarbeit kann früher beginnen | Offen |

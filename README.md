@@ -44,6 +44,8 @@ npm run preview
 
 Danach `http://localhost:4173/geres/` öffnen.
 
+Zum schnellen Ansehen ohne Server: `npm run build:preview` erzeugt eine einzelne HTML-Datei (`dist-preview/geres-vorschau.html`) – ohne Offline-Betrieb und ohne verlässlichen Export-Download; sie ist nur zum Ausprobieren gedacht.
+
 ## Eine Lektion testen
 
 1. `http://localhost:4173/geres/` öffnen → **Mit Lektion 1 beginnen**.
