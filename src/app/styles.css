@@ -218,6 +218,15 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
 .chars-btn { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-alt); font-size: 1.15rem; cursor: pointer; padding: 0 0.5rem; color: var(--ink); }
 .chars-btn:hover { background: var(--primary-soft); }
 .chars-shift { font-size: 0.85rem; margin-left: 0.4rem; }
+.chars-hint { margin: 0 0 0.5rem; }
+/* Bei geöffneter Bildschirmtastatur: einzeilige, seitlich scrollbare Leiste direkt über der Tastatur (Höhe per Inline-Stil) */
+.chars-floating { position: fixed; left: 0; right: 0; z-index: 40; margin: 0; padding: 0.4rem 0.6rem; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -2px 8px rgba(28, 36, 51, 0.12); scrollbar-width: thin; }
+.chars-floating .chars-btn { flex: 0 0 var(--tap); }
+.chars-floating .chars-shift { flex: 0 0 auto; }
+.tap-check { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); cursor: pointer; }
+.tap-check input { width: 1.35rem; height: 1.35rem; }
+.retry-list { padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
+.retry-list li { margin-bottom: 0.35rem; overflow-wrap: anywhere; }
 .tiles { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0.6rem; margin: 0.3rem 0 1rem; min-height: 3.4rem; border: 1px dashed var(--line); border-radius: 8px; background: var(--surface-alt); }
 .tiles-sequence { background: var(--surface); }
 .tile { min-height: 44px; min-width: 44px; padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--primary); background: var(--surface); color: var(--primary); font-family: var(--font-read); font-size: 1.15rem; cursor: pointer; }
@@ -306,6 +315,8 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
   .actions .btn, .pager .btn { width: 100%; }
   .btn-small { width: auto; }
   .chars-btn { flex: 1 0 44px; }
+  html[data-keyboard='open'] .main-nav { display: none; }
+  [data-es-input] { scroll-margin-bottom: 5rem; }
   .tile { flex: 0 0 auto; }
   .exercise { padding: 0.8rem; }
   .offline-pill { display: none; }

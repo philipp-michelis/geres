@@ -1,4 +1,6 @@
 import type { CardState } from '../../domain/learning-types.ts';
+import type { TimeContext } from '../../domain/time.ts';
+import { cardPhase, type CardPhase } from '../../domain/vocab-stats.ts';
 import type { VocabEntry } from '../../domain/content-types.ts';
 import { useCourse } from '../../app/StoreContext.tsx';
 import { link } from '../../app/router.ts';
@@ -10,17 +12,24 @@ const POS_LABEL: Record<string, string> = {
 };
 export const posLabel = (pos: string): string => POS_LABEL[pos] ?? pos;
 
-/** Karten einer Vokabel (0, 1 oder 2 Richtungen) als verständlicher Status. */
-export function learningStatus(cards: readonly CardState[], now: number): string {
-  if (cards.length === 0) return 'Nicht in der Wiederholung';
-  const due = cards.filter((c) => c.dueAt <= now).length;
-  return due > 0 ? `In der Wiederholung · ${due} fällig` : 'In der Wiederholung';
+const PHASE_TEXT: Record<CardPhase, string> = { new: 'neu', due: 'fällig', today: 'heute bearbeitet', later: 'später dran' };
+const DIRECTION_SHORT: Record<string, string> = { 'de-es': 'Deutsch → Spanisch', 'es-de': 'Spanisch → Deutsch' };
+
+/** Karten einer Vokabel (0, 1 oder 2 Richtungen) als verständlicher Stand – je Richtung, wenn er sich unterscheidet. */
+export function learningStatus(cards: readonly CardState[], t: TimeContext): string {
+  if (cards.length === 0) return 'Nicht in Wiederholung';
+  const phases = cards.map((c) => ({ direction: c.direction, phase: cardPhase(c, t) }));
+  const first = phases[0];
+  if (first && phases.every((p) => p.phase === first.phase)) {
+    return phases.length > 1 ? `Beide Richtungen: ${PHASE_TEXT[first.phase]}` : `${DIRECTION_SHORT[first.direction]}: ${PHASE_TEXT[first.phase]}`;
+  }
+  return phases.map((p) => `${DIRECTION_SHORT[p.direction]}: ${PHASE_TEXT[p.phase]}`).join(' · ');
 }
 
 export function VocabTable({
   entries,
   cardsByVocab,
-  now,
+  time,
   selectable = false,
   selected,
   onToggle,
@@ -28,7 +37,7 @@ export function VocabTable({
 }: {
   entries: readonly VocabEntry[];
   cardsByVocab: ReadonlyMap<string, CardState[]>;
-  now: number;
+  time: TimeContext;
   selectable?: boolean;
   selected?: ReadonlySet<string>;
   onToggle?: (id: string) => void;
@@ -56,12 +65,14 @@ export function VocabTable({
               <tr key={v.id} data-vocab-id={v.id}>
                 {selectable ? (
                   <td>
-                    <input
-                      type="checkbox"
-                      checked={selected?.has(v.id) ?? false}
-                      onChange={() => onToggle?.(v.id)}
-                      aria-label={`${v.es} auswählen`}
-                    />
+                    <label className="tap-check">
+                      <input
+                        type="checkbox"
+                        checked={selected?.has(v.id) ?? false}
+                        onChange={() => onToggle?.(v.id)}
+                        aria-label={`${v.es} auswählen`}
+                      />
+                    </label>
                   </td>
                 ) : null}
                 <th scope="row" lang="es" className="es">
@@ -83,7 +94,7 @@ export function VocabTable({
                 <td className="col-hide-small">
                   {lesson ? <a href={link.lesson(lesson.id, 'woerter')}>Lektion {lesson.number}</a> : '–'}
                 </td>
-                <td>{learningStatus(cardsByVocab.get(v.id) ?? [], now)}</td>
+                <td>{learningStatus(cardsByVocab.get(v.id) ?? [], time)}</td>
               </tr>
             );
           })}

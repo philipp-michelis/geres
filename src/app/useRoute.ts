@@ -16,3 +16,8 @@ export function useHash(): string {
 export function useRoute(): Route {
   return parseRoute(useHash());
 }
+
+/** Wechselt programmatisch zu einer Adresse (nach einer Aktion, z. B. Wiederholung gestartet). */
+export function navigateTo(hash: string): void {
+  window.location.hash = hash;
+}

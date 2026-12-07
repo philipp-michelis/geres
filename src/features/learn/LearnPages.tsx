@@ -16,7 +16,7 @@ import { ExerciseView } from '../exercises/ExerciseView.tsx';
 import { ExerciseNavContext } from '../exercises/common.tsx';
 import { TextReader } from '../texts/TextReader.tsx';
 import { VocabTable } from '../vocab/VocabTable.tsx';
-import { useCardsByVocab, useExerciseMeta, useNow, useTime } from '../shared.ts';
+import { useCardsByVocab, useExerciseMeta, useTime } from '../shared.ts';
 import { useLearningPath } from './useLearningPath.ts';
 
 // ------------------------------------------------------------------ Bausteine
@@ -345,7 +345,7 @@ function WordsPanel({ vocabIds, caption }: { vocabIds: readonly string[]; captio
   const index = useCourse();
   const store = useStore();
   const cardsByVocab = useCardsByVocab();
-  const now = useNow();
+  const time = useTime();
   const [message, setMessage] = useState<string | null>(null);
   const entries = vocabIds.map((id) => index.vocabById.get(id)).filter((v): v is NonNullable<typeof v> => Boolean(v));
   const missing = vocabIds.filter((id) => !(cardsByVocab.get(id)?.length));
@@ -364,7 +364,7 @@ function WordsPanel({ vocabIds, caption }: { vocabIds: readonly string[]; captio
         <a className="btn btn-quiet" href={link.vocab()}>Zum Vokabeltrainer</a>
       </div>
       <div role="status" aria-live="polite">{message ? <p className="note">{message}</p> : null}</div>
-      <VocabTable entries={entries} cardsByVocab={cardsByVocab} now={now} caption={caption} />
+      <VocabTable entries={entries} cardsByVocab={cardsByVocab} time={time} caption={caption} />
     </>
   );
 }

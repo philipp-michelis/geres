@@ -10,6 +10,7 @@ import { createExportJson, prepareImport, replaceWithBackup, restoreSnapshot, SN
 import { openIdbRepository, IdbRepository } from './storage/idb-repository.ts';
 import { MemoryRepository } from './storage/memory-repository.ts';
 import { StorageError, type ProgressRepository, type StoredSnapshot } from './storage/repository.ts';
+import { keyboardInset, KEYBOARD_MIN_INSET } from './viewport.ts';
 
 const T = 1_700_000_000_000;
 const time = { now: T, tzOffsetMin: 60 };
@@ -292,5 +293,30 @@ describe('Export, Import und Wiederherstellung', () => {
     const stored = await repo.getSnapshot(meta.id);
     const parsed = parseBackup(stored!.json);
     expect(parsed.ok && parsed.backup.data.drafts).toEqual(original.drafts);
+  });
+});
+
+describe('keyboardInset', () => {
+  const base = { layoutHeight: 800, visualHeight: 800, visualOffsetTop: 0, scale: 1, editableFocused: true };
+
+  it('meldet 0 ohne verdeckten Bereich', () => {
+    expect(keyboardInset(base)).toBe(0);
+  });
+
+  it('meldet die verdeckte Höhe, wenn ein Eingabefeld fokussiert ist', () => {
+    expect(keyboardInset({ ...base, visualHeight: 500 })).toBe(300);
+  });
+
+  it('rechnet den Versatz des sichtbaren Bereichs mit ein', () => {
+    expect(keyboardInset({ ...base, visualHeight: 450, visualOffsetTop: 50 })).toBe(300);
+  });
+
+  it('ignoriert kleine Änderungen (Browserleisten)', () => {
+    expect(keyboardInset({ ...base, visualHeight: 800 - (KEYBOARD_MIN_INSET - 1) })).toBe(0);
+  });
+
+  it('ignoriert Pinch-Zoom und fehlenden Fokus', () => {
+    expect(keyboardInset({ ...base, visualHeight: 400, scale: 2 })).toBe(0);
+    expect(keyboardInset({ ...base, visualHeight: 400, editableFocused: false })).toBe(0);
   });
 });
