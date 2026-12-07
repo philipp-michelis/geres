@@ -4,6 +4,7 @@
  *
  *   #/lernen                                  Kursübersicht
  *   #/lernen/<lektion>[/<abschnitt>[/<aufgabe>]]
+ *   #/lernen/<lektion>/schritt/<schritt>      Lernschritt einer Lektion (Erklärung, Wörter, Aufgaben)
  *   #/texte[/<text>]
  *   #/vokabeln                                Wortschatz        #/vokabeln/ueben  Wiederholung
  *   #/grammatik[/<artikel>]
@@ -12,12 +13,21 @@
 export type LessonSection = 'ziele' | 'text' | 'grammatik' | 'woerter' | 'aufgaben';
 export const LESSON_SECTIONS: readonly LessonSection[] = ['ziele', 'text', 'grammatik', 'woerter', 'aufgaben'];
 
+export const LESSON_SECTION_LABEL: Record<LessonSection, string> = {
+  ziele: 'Ziele',
+  text: 'Text',
+  grammatik: 'Grammatik',
+  woerter: 'Wörter',
+  aufgaben: 'Aufgaben',
+};
+
 export type MineTab = 'ueberblick' | 'wiederholungen' | 'eigene-texte' | 'sicherung' | 'einstellungen';
 export const MINE_TABS: readonly MineTab[] = ['ueberblick', 'wiederholungen', 'eigene-texte', 'sicherung', 'einstellungen'];
 
 export type Route =
   | { name: 'learn' }
   | { name: 'lesson'; lessonId: string; section: LessonSection; exerciseId?: string }
+  | { name: 'step'; lessonId: string; stepKey: string }
   | { name: 'texts' }
   | { name: 'text'; textId: string }
   | { name: 'vocab' }
@@ -33,6 +43,7 @@ export function areaOf(route: Route): AreaKey | null {
   switch (route.name) {
     case 'learn':
     case 'lesson':
+    case 'step':
       return 'learn';
     case 'texts':
     case 'text':
@@ -70,6 +81,7 @@ export function parseRoute(hash: string): Route {
     case undefined:
     case 'lernen':
       if (!a) return { name: 'learn' };
+      if (b === 'schritt') return c ? { name: 'step', lessonId: a, stepKey: c } : { name: 'notfound', hash };
       if (b !== undefined && !(LESSON_SECTIONS as readonly string[]).includes(b)) return { name: 'notfound', hash };
       return {
         name: 'lesson',
@@ -103,6 +115,8 @@ export function toHash(route: Route): string {
       if (route.section === 'ziele') return base;
       return `${base}/${route.section}${route.exerciseId ? `/${enc(route.exerciseId)}` : ''}`;
     }
+    case 'step':
+      return `#/lernen/${enc(route.lessonId)}/schritt/${enc(route.stepKey)}`;
     case 'texts':
       return '#/texte';
     case 'text':
@@ -126,6 +140,7 @@ export function toHash(route: Route): string {
 export const link = {
   learn: () => toHash({ name: 'learn' }),
   lesson: (lessonId: string, section: LessonSection = 'ziele') => toHash({ name: 'lesson', lessonId, section }),
+  step: (lessonId: string, stepKey: string) => toHash({ name: 'step', lessonId, stepKey }),
   exercise: (lessonId: string, exerciseId: string) => toHash({ name: 'lesson', lessonId, section: 'aufgaben', exerciseId }),
   texts: () => toHash({ name: 'texts' }),
   text: (textId: string) => toHash({ name: 'text', textId }),
