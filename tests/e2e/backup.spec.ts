@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { course } from '../../src/content/index.ts';
 import { exerciseHash, go, openApp } from './helpers.ts';
 
 const DRAFT = '¡Hola! Me llamo Lukas. Soy de Alemania. ¿Y vosotros?';
@@ -123,7 +124,7 @@ test('unbekannte Inhalts-IDs werden ausgewiesen, bleiben erhalten und zählen ni
   await go(b, '#/mein-lernen');
   await expect(b.getByTestId('unmapped-note')).toContainText('1 gespeicherte Einträge');
   // zählt nicht: Überblick zählt nur Aufgaben des aktuellen Kurses
-  await expect(b.getByTestId('overall-progress')).toContainText('2 von 42 Aufgaben bearbeitet');
+  await expect(b.getByTestId('overall-progress')).toContainText(`2 von ${course.exercises.length} Aufgaben bearbeitet`);
 
   // bleibt für den nächsten Export erhalten
   const again = JSON.parse(readFileSync(await exportFile(b, 'export-4.json'), 'utf8'));

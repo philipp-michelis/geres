@@ -4,7 +4,7 @@ import type { ChoiceExercise, GapExercise, OrderExercise, ShortExercise } from '
 import { SpecialChars } from '../../ui/SpecialChars.tsx';
 import { Inline } from '../../ui/Inline.tsx';
 import { useStore } from '../../app/StoreContext.tsx';
-import { Actions, FeedbackBox, Hints, useHelpState, type Feedback } from './common.tsx';
+import { Actions, FeedbackBox, Hints, shouldExplain, useHelpState, type Feedback } from './common.tsx';
 
 /**
  * Geschlossene Aufgaben: Auswahl, Lücken, Kurzantwort, Satzordnung. Die Prüfung ist rein
@@ -35,6 +35,8 @@ export function ChoiceBody({ exercise }: { exercise: ChoiceExercise }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
+  // Was wurde geprüft? Die Markierung gilt nur, solange die Auswahl unverändert ist.
+  const [checked, setChecked] = useState<{ id: string; ok: boolean } | null>(null);
   const name = `choice-${exercise.id}`;
 
   async function check(e: FormEvent) {
@@ -42,6 +44,7 @@ export function ChoiceBody({ exercise }: { exercise: ChoiceExercise }) {
     const r = checkChoice(exercise.options, selected);
     const fb: Feedback = { verdict: r.verdict, accepted: r.accepted, ...(r.feedback ? { message: r.feedback } : {}) };
     setFeedback(fb);
+    setChecked(selected && r.verdict !== 'empty' ? { id: selected, ok: r.accepted } : null);
     if (r.verdict !== 'empty') await attempt.record({ verdict: r.verdict, accepted: r.accepted, usedHelp: help.usedHelp, answer: selected ?? '' });
   }
 
@@ -54,15 +57,19 @@ export function ChoiceBody({ exercise }: { exercise: ChoiceExercise }) {
       ) : null}
       <fieldset className="options">
         <legend className="sr-only">Antwortmöglichkeiten</legend>
-        {exercise.options.map((o) => (
-          <label key={o.id} className={`option${showAnswer && o.correct ? ' option-correct' : ''}`}>
-            <input type="radio" name={name} value={o.id} checked={selected === o.id} onChange={() => setSelected(o.id)} />
-            <span>
-              <Inline text={o.text} />
-              {showAnswer && o.correct ? <span className="sr-only"> (richtige Antwort)</span> : null}
-            </span>
-          </label>
-        ))}
+        {exercise.options.map((o) => {
+          const mark = checked && checked.id === o.id && selected === o.id ? (checked.ok ? 'ok' : 'bad') : null;
+          return (
+            <label key={o.id} className={`option${showAnswer && o.correct ? ' option-correct' : ''}${mark ? ` option-${mark}` : ''}`}>
+              <input type="radio" name={name} value={o.id} checked={selected === o.id} onChange={() => setSelected(o.id)} />
+              <span>
+                <Inline text={o.text} />
+                {showAnswer && o.correct ? <span className="sr-only"> (richtige Antwort)</span> : null}
+                {mark ? <span className="mark"><span aria-hidden="true">{mark === 'ok' ? ' ✓' : ' ✗'}</span><span className="sr-only">{mark === 'ok' ? ' (richtig)' : ' (noch nicht richtig)'}</span></span> : null}
+              </span>
+            </label>
+          );
+        })}
       </fieldset>
       <Hints hints={exercise.hints ?? []} shown={help.shown} onMore={help.more} />
       <Actions>
@@ -83,12 +90,7 @@ export function ChoiceBody({ exercise }: { exercise: ChoiceExercise }) {
           </button>
         ) : null}
       </Actions>
-      <FeedbackBox feedback={feedback} explanation={feedback ? exercise.explanation : null} saveError={attempt.saveError} />
-      {showAnswer && !feedback ? (
-        <p className="explanation">
-          <strong>Erklärung:</strong> <Inline text={exercise.explanation} />
-        </p>
-      ) : null}
+      <FeedbackBox feedback={feedback} explanation={shouldExplain(feedback, showAnswer) ? exercise.explanation : null} saveError={attempt.saveError} />
     </form>
   );
 }
@@ -101,6 +103,8 @@ export function GapBody({ exercise }: { exercise: GapExercise }) {
   const [values, setValues] = useState<string[]>(() => exercise.gaps.map(() => ''));
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [showAnswer, setShowAnswer] = useState(false);
+  // Ergebnis je Lücke samt dem geprüften Wert: Die Markierung gilt nur, solange die Eingabe unverändert ist.
+  const [checkedGaps, setCheckedGaps] = useState<{ value: string; ok: boolean }[] | null>(null);
   // Segmente vorab berechnen (kein Zählen während des Renderns): Text oder Lücke mit fester Nummer.
   const segments = useMemo(() => {
     const isGap = (part: string) => /^\[\[\w+\]\]$/.test(part);
@@ -117,6 +121,7 @@ export function GapBody({ exercise }: { exercise: GapExercise }) {
     const r = checkGaps(exercise.gaps, values);
     const lines = r.perGap.map((res, i) => ({ label: `Lücke ${i + 1}`, result: res }));
     setFeedback({ verdict: r.verdict, accepted: r.accepted, lines: r.verdict === 'correct' ? [] : lines });
+    setCheckedGaps(r.verdict === 'empty' ? null : r.perGap.map((res, i) => ({ value: values[i] ?? '', ok: res.accepted })));
     if (r.verdict !== 'empty') await attempt.record({ verdict: r.verdict, accepted: r.accepted, usedHelp: help.usedHelp, answer: values.join('\u0001') });
   }
 
@@ -127,22 +132,28 @@ export function GapBody({ exercise }: { exercise: GapExercise }) {
           if (seg.kind === 'text') return <span key={i}>{seg.text}</span>;
           const idx = seg.idx;
           const answer = exercise.gaps[idx]?.answer.accepted[0] ?? '';
+          const c = checkedGaps?.[idx];
+          const mark = c && c.value === (values[idx] ?? '') ? (c.ok ? 'ok' : 'bad') : null;
           return (
-            <input
-              key={i}
-              type="text"
-              className="gap-input"
-              value={values[idx] ?? ''}
-              onChange={(e) => setValues((v) => v.map((x, j) => (j === idx ? e.target.value : x)))}
-              aria-label={`Lücke ${idx + 1} von ${exercise.gaps.length}`}
-              size={Math.max(6, answer.length + 2)}
-              lang="es"
-              data-es-input=""
-              autoCapitalize="off"
-              autoCorrect="off"
-              autoComplete="off"
-              spellCheck={false}
-            />
+            <span key={i} className="gap-wrap">
+              <input
+                type="text"
+                className={`gap-input${mark ? ` gap-${mark}` : ''}`}
+                value={values[idx] ?? ''}
+                onChange={(e) => setValues((v) => v.map((x, j) => (j === idx ? e.target.value : x)))}
+                aria-label={`Lücke ${idx + 1} von ${exercise.gaps.length}`}
+                aria-invalid={mark === 'bad' ? true : undefined}
+                size={Math.max(6, answer.length + 2)}
+                lang="es"
+                data-es-input=""
+                enterKeyHint={idx + 1 < exercise.gaps.length ? 'next' : 'go'}
+                autoCapitalize="off"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
+              />
+              {mark ? <span className={`gap-mark gap-mark-${mark}`} aria-hidden="true">{mark === 'ok' ? '✓' : '✗'}</span> : null}
+            </span>
           );
         })}
       </p>
@@ -171,7 +182,7 @@ export function GapBody({ exercise }: { exercise: GapExercise }) {
           <strong>Lösung:</strong> {exercise.gaps.map((g, i) => <span key={g.id} lang="es" className="es">{i > 0 ? ' · ' : ''}{g.answer.accepted[0]}</span>)}
         </p>
       ) : null}
-      <FeedbackBox feedback={feedback} explanation={feedback || showAnswer ? exercise.explanation : null} saveError={attempt.saveError} />
+      <FeedbackBox feedback={feedback} explanation={shouldExplain(feedback, showAnswer) ? exercise.explanation : null} saveError={attempt.saveError} />
     </form>
   );
 }
@@ -208,6 +219,7 @@ export function ShortBody({ exercise }: { exercise: ShortExercise }) {
         lang={es ? 'es' : 'de'}
         {...(es ? { 'data-es-input': '' } : {})}
         placeholder={exercise.placeholder}
+        enterKeyHint="go"
         autoCapitalize="off"
         autoCorrect="off"
         autoComplete="off"
@@ -250,7 +262,7 @@ export function ShortBody({ exercise }: { exercise: ShortExercise }) {
           ) : null}
         </p>
       ) : null}
-      <FeedbackBox feedback={feedback} explanation={feedback || showAnswer ? exercise.explanation : null} saveError={attempt.saveError} />
+      <FeedbackBox feedback={feedback} explanation={shouldExplain(feedback, showAnswer) ? exercise.explanation : null} saveError={attempt.saveError} />
     </form>
   );
 }
@@ -345,7 +357,7 @@ export function OrderBody({ exercise }: { exercise: OrderExercise }) {
           <strong>Lösung:</strong> <span lang="es" className="es">{exercise.solutions[0]?.join(' ')}</span>
         </p>
       ) : null}
-      <FeedbackBox feedback={feedback} explanation={feedback || showAnswer ? exercise.explanation : null} saveError={attempt.saveError} />
+      <FeedbackBox feedback={feedback} explanation={shouldExplain(feedback, showAnswer) ? exercise.explanation : null} saveError={attempt.saveError} />
     </div>
   );
 }

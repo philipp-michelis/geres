@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import type { CardState } from '../domain/learning-types.ts';
 import type { ExerciseMeta } from '../domain/progress.ts';
+import type { TimeContext } from '../domain/time.ts';
+import { systemClock } from '../platform/clock.ts';
 import { useAppState, useCourse } from '../app/StoreContext.tsx';
 
 /** Karten je Vokabel (nur im Kurs bekannte): die gemeinsame Sicht aller Bereiche auf die Wiederholung. */
@@ -28,4 +30,10 @@ export function useExerciseMeta(ids: readonly string[]): ExerciseMeta[] {
 /** Aktuelle Zeit für Anzeigen (z. B. „fällig“) – vom Store geführt, damit die Ansicht rein bleibt. */
 export function useNow(): number {
   return useAppState().now;
+}
+
+/** Zeitkontext (Jetzt + Zeitzone) für Fälligkeiten und Tageswechsel in Anzeigen. */
+export function useTime(): TimeContext {
+  const now = useNow();
+  return { now, tzOffsetMin: systemClock().tzOffsetMin };
 }
