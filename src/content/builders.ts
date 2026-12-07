@@ -21,10 +21,15 @@ export const RIGHTS: Rights = {
 };
 
 export const SELF_REVIEW_DATE = '2026-11-30';
+export const S02_REVIEW_DATE = '2026-12-07';
 
 /** Zusammenfassung der KI-Gegenprüfung (Details und Status je Befund: docs/reviews/S01-content-review.md). */
 const CROSS_CHECK_SUMMARY =
   'KI-Gegenprüfung: 36 Befunde (3 hoch, 14 mittel, 19 niedrig). Alle hohen und mittleren Befunde zu Aufgaben, Texten und Erklärungen wurden korrigiert, ebenso die meisten niedrigen; ein Teil blieb bewusst unverändert oder offen (Status je Befund im Prüfdokument).';
+
+/** Zusammenfassung der KI-Gegenprüfung der Sitzung 02 (Details und Status je Befund: docs/reviews/S02-content-review.md). */
+const S02_CROSS_CHECK_SUMMARY =
+  'KI-Gegenprüfung Sitzung 02: 20 Befunde (0 hoch, 10 mittel, 10 niedrig) und Hinweise zur Regionalität. 16 wurden korrigiert, einer teilweise (Belastung des Schritts „hay und estar“), einer bewusst nicht geändert; zwei (Natürlichkeit des L1-Dialogs, Weite einzelner deutscher Antworten) und die Regionalfragen bleiben offen.';
 
 export function review(findings: string[] = [], openFindings: string[] = []): Review {
   return {
@@ -39,6 +44,17 @@ export function review(findings: string[] = [], openFindings: string[] = []): Re
           'Noch keine fachkundige menschliche Prüfung (Muttersprachler/Lehrkraft).',
           'Noch keine Erprobung mit Lernenden.',
           ...openFindings,
+        ],
+      },
+      {
+        date: S02_REVIEW_DATE,
+        reviewer: 'Autor-Selbstdurchsicht und unabhängige KI-Gegenprüfung in einem getrennten Claude-Kontext (siehe docs/reviews/S02-content-review.md). Keine Prüfung durch Muttersprachler, Lehrkräfte oder Lernende.',
+        scope: 'Gliederung in Lernschritte, neue Zwischenerklärungen und Kurzaufgaben, Korrekturen der Sitzung 02; erneute Durchsicht der Lektionen, Grammatikartikel und Vokabellisten',
+        findings: [S02_CROSS_CHECK_SUMMARY],
+        openFindings: [
+          'Noch keine fachkundige menschliche Prüfung (Muttersprachler/Lehrkraft), auch nicht für die neuen Kurzaufgaben und Zwischenerklärungen.',
+          'Noch keine Erprobung mit Lernenden: Ob die Gliederung in Schritte die Lernbelastung tatsächlich senkt, ist offen.',
+          'Offen für die Fachprüfung: Natürlichkeit des Dialogs in Lektion 1, Regionalität einzelner Wendungen ({es|mucho gusto}, {es|vale}, {es|vosotros}) und die Weite einzelner zulässiger deutscher Antworten.',
         ],
       },
     ],

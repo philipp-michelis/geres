@@ -20,7 +20,7 @@ import { vocabL04 } from './vocab/l04.ts';
  * die ersten vier Lektionen sind ein A1-EINSTIEGSMODUL, kein vollständiger A1-Kurs.
  */
 export const COURSE_ID = 'geres-course-es-de';
-export const CONTENT_VERSION = '0.1.0';
+export const CONTENT_VERSION = '0.2.0';
 
 export const course: Course = {
   id: COURSE_ID,
