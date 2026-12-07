@@ -42,8 +42,12 @@ function CardStep({ cardId }: { cardId: string }) {
   useEffect(() => {
     if (!checked) return;
     const form = formRef.current;
-    form?.querySelector<HTMLElement>('[data-suggested="true"]')?.focus({ preventScroll: true });
-    form?.querySelector<HTMLElement>('[data-feedback]')?.scrollIntoView?.({ block: 'nearest' });
+    if (!form) return;
+    form.querySelector<HTMLElement>('[data-suggested="true"]')?.focus({ preventScroll: true });
+    // Passen Rückmeldung und Bewertung nicht mehr ins Sichtfeld (kleines Smartphone, Tastatur), steht die Rückmeldung oben.
+    const group = form.querySelector<HTMLElement>('.grade');
+    const visible = (window.visualViewport?.height ?? window.innerHeight) - 64; // Platz für die untere Navigation
+    if (group && group.getBoundingClientRect().bottom > visible) form.querySelector<HTMLElement>('[data-feedback]')?.scrollIntoView?.({ block: 'start' });
   }, [checked]);
   if (!parsed || !vocab) return <p className="note">Diese Karte gehört nicht mehr zum Kurs und wird übersprungen …</p>;
 

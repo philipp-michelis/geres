@@ -29,6 +29,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+/* Fokus und Sprungziele nicht unter dem festen Kopf (ab 761 px) bzw. der unteren Navigation (bis 760 px) verstecken */
+html { scroll-padding-top: calc(var(--header-h) + 0.5rem); scroll-padding-bottom: 1rem; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); line-height: 1.55; }
 h1, h2, h3, h4 { line-height: 1.25; margin: 1.4em 0 0.5em; color: var(--ink); }
 h1 { font-size: 1.8rem; margin-top: 0.3em; }
@@ -182,7 +184,14 @@ caption { text-align: left; font-weight: 600; padding: 0.4rem 0; }
 th, td { border-bottom: 1px solid var(--line); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
 thead th { background: var(--surface-alt); font-size: 0.9rem; }
 .vocab-table th[scope='row'] { font-weight: 600; }
-.vocab-details summary { cursor: pointer; min-height: 32px; }
+.status-head { font-weight: 600; }
+.status-detail { display: block; font-size: 0.85rem; }
+.only-small { display: none; }
+.status-inline { font-size: 0.85rem; }
+.vocab-details summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+/* Alleinstehende Links (Titel in Karten, Rückwege, Verweislisten) haben Touch-Zielgröße; Links im Fließtext bleiben Text */
+.card h2 a, .card h3 a, .card h4 a, .breadcrumb a, .page-header a, .link-row a, .exercise header .note a, .vocab-table td a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0 0 0.4rem; }
 .vocab-example { margin-top: 0.4rem; }
 .grammar-table th, .grammar-table td { font-size: 0.98rem; }
 
@@ -258,7 +267,7 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
 .self-assessment { border-top: 2px solid var(--line); margin-top: 1.4rem; padding-top: 0.4rem; }
 .review-card { max-width: 38rem; }
 .review-prompt { font-size: 1.6rem; font-family: var(--font-read); margin: 0.2em 0 0.6em; }
-.draft-quote { margin: 0.4rem 0; padding: 0.5rem 1rem; border-left: 4px solid var(--line); font-family: var(--font-read); white-space: pre-wrap; background: var(--surface-alt); }
+.draft-quote { margin: 0.4rem 0; padding: 0.5rem 1rem; border-left: 4px solid var(--line); font-family: var(--font-read); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-alt); }
 .summary p { margin-bottom: 0.4rem; }
 
 /* Lernweg, Schritte, Orientierung */
@@ -295,11 +304,13 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
 .gap-mark-ok { color: var(--ok); }
 .gap-mark-bad { color: var(--bad); }
 .feedback-next { margin: 0.6rem 0 0.2rem; }
+[data-feedback] { scroll-margin-top: 0.75rem; }
 
 /* Smartphone: Navigation unten, größere Ziele, kein horizontales Scrollen */
 @media (max-width: 760px) {
   html { font-size: 100%; }
   .site-header { position: static; }
+  html { scroll-padding-top: 0.75rem; scroll-padding-bottom: calc(var(--nav-h) + 1rem + env(safe-area-inset-bottom, 0px)); }
   .site-header-inner { padding-block: 0.2rem; }
   .main-nav { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; background: var(--surface); border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
   .main-nav ul { gap: 0; }
@@ -310,6 +321,7 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
   .site-footer { padding-bottom: 5.5rem; }
   h1 { font-size: 1.5rem; }
   .col-hide-small { display: none; }
+  .only-small { display: block; }
   .es-text { font-size: 1.15rem; }
   .btn { width: 100%; }
   .actions .btn, .pager .btn { width: 100%; }

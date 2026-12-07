@@ -45,12 +45,13 @@ export function GrammarPage() {
             <p>
               <Inline text={g.summary} />
             </p>
-            <p className="note">
-              In: {g.lessonIds.map((id, i) => {
+            <div className="link-row note">
+              <span>In:</span>
+              {g.lessonIds.map((id) => {
                 const l = index.lessonById.get(id);
-                return l ? <span key={id}>{i > 0 ? ', ' : ''}<a href={link.lesson(id, 'grammatik')}>Lektion {l.number}</a></span> : null;
+                return l ? <a key={id} href={link.lesson(id, 'grammatik')}>Lektion {l.number}</a> : null;
               })}
-            </p>
+            </div>
           </li>
         ))}
         {list.length === 0 ? <li className="note">Keine Treffer.</li> : null}

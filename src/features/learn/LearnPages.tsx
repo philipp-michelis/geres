@@ -523,7 +523,7 @@ export function StepView({ lessonId, stepKey }: { lessonId: string; stepKey: str
 
       {idx === 0 && text ? (
         <p className="notice" role="note">
-          Lies zuerst den Text „<span lang="es" className="es">{text.titleEs}</span>“: <a href={link.lesson(lesson.id, 'text')}>Zum Text</a>. Fahre mit der Maus oder dem Finger über ein Wort, um es im Glossar nachzuschlagen.
+          Lies zuerst den Text „<span lang="es" className="es">{text.titleEs}</span>“: <a href={link.lesson(lesson.id, 'text')}>Zum Text</a>. Tippe oder klicke im Text ein Wort an, um es im Glossar nachzuschlagen.
         </p>
       ) : null}
 
@@ -534,11 +534,12 @@ export function StepView({ lessonId, stepKey }: { lessonId: string; stepKey: str
             <Block key={i} block={b} />
           ))}
           {grammarLinks.length > 0 ? (
-            <p className="note">
-              Mehr dazu: {grammarLinks.map((g, i) => (
-                <span key={g.id}>{i > 0 ? ' · ' : ''}<a href={link.article(g.id)}>{g.title}</a></span>
+            <div className="link-row note">
+              <span>Mehr dazu:</span>
+              {grammarLinks.map((g) => (
+                <a key={g.id} href={link.article(g.id)}>{g.title}</a>
               ))}
-            </p>
+            </div>
           ) : null}
         </section>
       ) : null}

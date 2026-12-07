@@ -84,7 +84,7 @@ export function VocabPage() {
   const scopeText = [
     lesson === 'all' ? 'alle Lektionen' : `Lektion ${index.lessonById.get(lesson)?.number ?? ''}`,
     pos === 'all' ? 'alle Wortarten' : posLabel(pos),
-    DIRECTION_LABEL[direction],
+    direction === 'both' ? 'beide Richtungen' : DIRECTION_LABEL[direction],
   ].join(' · ');
 
   function toggle(id: string) {
@@ -245,7 +245,8 @@ export function VocabPage() {
           </div>
           <div className="filter-search">
             <label htmlFor="f-q" className="field-label">Suchen</label>
-            <input id="f-q" type="search" className="text-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Spanisch oder Deutsch, auch Formen wie „soy“" enterKeyHint="search" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            <input id="f-q" type="search" className="text-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Spanisch oder Deutsch" aria-describedby="f-q-help" enterKeyHint="search" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            <p className="note" id="f-q-help">Findet auch Formen wie „soy“ und Wörter ohne Akzent.</p>
           </div>
         </div>
         <div className="actions">
