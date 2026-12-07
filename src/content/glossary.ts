@@ -129,3 +129,28 @@ export function firstOccurrence(entry: VocabEntry, blocksKeys: readonly (readonl
   }
   return null;
 }
+
+export interface TextWord {
+  entry: VocabEntry;
+  /** Erstes Vorkommen im Text (bei Wendungen der ganze Bereich). */
+  occurrence: Occurrence;
+}
+
+/**
+ * Alle Wörter und Wendungen eines Textes in Reihenfolge ihres ersten Vorkommens – je Eintrag mit Textstelle.
+ * Wie `lookupAt` nur innerhalb der Absätze und nur für Einträge dieser oder früherer Lektionen.
+ */
+export function textWords(index: CourseIndex, lessonNo: number, blocksKeys: readonly (readonly string[])[]): TextWord[] {
+  const seen = new Set<string>();
+  const out: TextWord[] = [];
+  blocksKeys.forEach((keys, block) => {
+    keys.forEach((_key, word) => {
+      for (const entry of lookupAt(index, lessonNo, keys, word).entries) {
+        if (seen.has(entry.id)) continue;
+        seen.add(entry.id);
+        out.push({ entry, occurrence: firstOccurrence(entry, blocksKeys) ?? { block, from: word, to: word } });
+      }
+    });
+  });
+  return out;
+}

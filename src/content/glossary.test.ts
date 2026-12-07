@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { wordKeys } from '../domain/words.ts';
-import { entryOccursIn, firstOccurrence, isPhraseEntry, lookupAt, lookupInText, phraseSpansFor, wordsInText } from './glossary.ts';
+import { entryOccursIn, firstOccurrence, isPhraseEntry, lookupAt, lookupInText, phraseSpansFor, textWords, wordsInText } from './glossary.ts';
 import { courseIndex as index, course } from './index.ts';
 
 const keysOf = (es: string): string[] => wordKeys(es);
@@ -103,5 +103,24 @@ describe('Glossar deckt jedes Wort der Texte ab, das ein Vokabeleintrag erklärt
         });
       }
     }
+  });
+});
+
+describe('textWords (Wortliste mit Textstelle)', () => {
+  it('liefert je Eintrag die erste Textstelle und behält die Reihenfolge des ersten Vorkommens', () => {
+    const blocks = [keysOf('Marta y Lukas.'), keysOf('A las doce y media como.')];
+    const list = textWords(index, 3, blocks);
+    const y = list.find((w) => w.entry.es === 'y');
+    const yMedia = list.find((w) => w.entry.es === 'y media');
+    expect(y?.occurrence).toEqual({ block: 0, from: 1, to: 1 });
+    expect(yMedia?.occurrence).toEqual({ block: 1, from: 3, to: 4 });
+    expect(list.findIndex((w) => w.entry.es === 'y')).toBeLessThan(list.findIndex((w) => w.entry.es === 'y media'));
+  });
+
+  it('nennt keine Einträge späterer Lektionen und keinen Eintrag doppelt', () => {
+    const blocks = [keysOf('Soy de España. Soy Lukas.')];
+    const list = textWords(index, 1, blocks);
+    expect(new Set(list.map((w) => w.entry.id)).size).toBe(list.length);
+    for (const w of list) expect(index.lessonById.get(w.entry.lessonId)?.number ?? 99).toBeLessThanOrEqual(1);
   });
 });
