@@ -60,6 +60,47 @@ describe('Fortschrittsangaben', () => {
     expect(exerciseStatus(r, { ...ex, revision: 2 })).toMatchObject({ outdated: false, autoCorrect: true });
   });
 
+  it('nach einer fachlichen Überarbeitung beginnt der Stand neu – alte Angaben leben nicht wieder auf', () => {
+    // vorher: richtig ohne Hilfe, mit Hilfe, selbst eingeschätzt
+    let r = recordAttempt(undefined, ex, { verdict: 'correct', accepted: true, usedHelp: true, answer: 'alt' }, T);
+    r = recordAttempt(r, ex, { verdict: 'correct', accepted: true, usedHelp: false, answer: 'alt2' }, T + 1);
+    r = recordSelfAssessment(r, ex, { rating: 'sicher', checklist: [true] }, T + 2);
+    const revised = { ...ex, revision: 2, resetsProgressSince: 2 };
+    expect(exerciseStatus(r, revised).outdated).toBe(true);
+
+    // nächste Interaktion mit der neuen Fassung: falsch → nur „bearbeitet“, nichts Altes sichtbar
+    const wrong = recordAttempt(r, revised, { verdict: 'wrong', accepted: false, usedHelp: false, answer: 'neu' }, T + 10);
+    expect(exerciseStatus(wrong, revised)).toEqual({ worked: true, autoCorrect: false, withHelp: false, selfAssessed: false, outdated: false });
+    expect(wrong.revision).toBe(2);
+    expect(wrong.autoCorrect).toBeUndefined();
+    expect(wrong.solvedWithHelp).toBeUndefined();
+    expect(wrong.selfAssessed).toBeUndefined();
+    expect(wrong.workedAt).toBe(T + 10);
+    // der Verlauf bleibt erhalten (3 alte + 1 neuer Versuch)
+    expect(wrong.attempts).toHaveLength(3);
+
+    // richtig nach Reset: automatisch richtig, aber nicht „beim ersten Versuch“ (es gab Verlauf)
+    const right = recordAttempt(wrong, revised, { verdict: 'correct', accepted: true, usedHelp: false }, T + 11);
+    expect(right.autoCorrect).toEqual({ at: T + 11, firstTry: false });
+  });
+
+  it('nach einer Überarbeitung wird auch „bearbeitet“ (z. B. durch Entwurf) frisch gesetzt', () => {
+    const r = markWorked(undefined, ex, T);
+    const revised = { ...ex, revision: 2, resetsProgressSince: 2 };
+    expect(exerciseStatus(r, revised).worked).toBe(false);
+    const again = markWorked(r, revised, T + 5);
+    expect(again.workedAt).toBe(T + 5);
+    expect(exerciseStatus(again, revised).worked).toBe(true);
+  });
+
+  it('eine redaktionelle Revision ohne Reset lässt den Stand unberührt', () => {
+    const r = recordAttempt(undefined, ex, { verdict: 'correct', accepted: true, usedHelp: false }, T);
+    const edited = { ...ex, revision: 2 };
+    const next = recordAttempt(r, edited, { verdict: 'wrong', accepted: false, usedHelp: false }, T + 1);
+    expect(next.autoCorrect).toEqual({ at: T, firstTry: true });
+    expect(exerciseStatus(next, edited).autoCorrect).toBe(true);
+  });
+
   it('summarizeProgress zählt je Angabe', () => {
     const exs = [ex, { id: 'geres-ex-a1-l01-002', revision: 1 }, { id: 'geres-ex-a1-l01-003', revision: 1 }];
     const records = new Map([

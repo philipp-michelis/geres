@@ -16,16 +16,20 @@ export interface AttemptInput {
   answer?: string;
 }
 
+/**
+ * Ausgangspunkt für jeden neuen Eintrag. Ist der vorhandene Eintrag durch eine fachliche Überarbeitung der
+ * Aufgabe veraltet (`resetsProgressSince`), zählen seine Angaben nicht mehr: „bearbeitet“, „automatisch richtig“,
+ * „mit Hilfe gelöst“ und Selbsteinschätzung beginnen neu. Die alten Versuche bleiben als Verlauf erhalten
+ * (deshalb ist ein späteres Richtig nach einem Reset nie „beim ersten Versuch“).
+ */
 function base(record: ExerciseRecord | undefined, ex: ExerciseMeta, now: number): ExerciseRecord {
-  return (
-    record ?? {
-      exerciseId: ex.id,
-      revision: ex.revision,
-      worked: false,
-      attempts: [],
-      updatedAt: now,
-    }
-  );
+  if (!record) {
+    return { exerciseId: ex.id, revision: ex.revision, worked: false, attempts: [], updatedAt: now };
+  }
+  if (isRecordOutdated(record, ex)) {
+    return { exerciseId: record.exerciseId, revision: ex.revision, worked: false, attempts: record.attempts, updatedAt: now };
+  }
+  return record;
 }
 
 /**

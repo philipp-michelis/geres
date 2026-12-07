@@ -6,6 +6,7 @@ import { tokenize } from '../domain/words.ts';
 import { vocabAnswerSpec, vocabPrompt } from '../domain/vocab-answers.ts';
 import { course, courseIndex } from './index.ts';
 import { buildIndex } from './indexes.ts';
+import { short } from './builders.ts';
 import { validateCourse } from './validate.ts';
 
 /**
@@ -221,5 +222,16 @@ describe('Validierung erkennt Fehler (Negativtests)', () => {
     const c = clone();
     c.texts[0]!.blocks = c.texts[0]!.blocks.slice(0, 2);
     expect(errorsOf(c)).toMatch(/spanische Wörter, erwartet/);
+  });
+});
+
+describe('Aufgaben-Baukasten: Fassungsnummern', () => {
+  it('reicht revision und resetsProgressSince an die Aufgabe durch (Standard: Fassung 1, kein Reset)', () => {
+    const plain = short(1, 99, { title: 't', goal: 'g', prompt: 'p', explanation: 'e', answer: { accepted: ['sí'] } });
+    expect(plain.revision).toBe(1);
+    expect('resetsProgressSince' in plain).toBe(false);
+    const revised = short(1, 99, { title: 't', goal: 'g', prompt: 'p', explanation: 'e', answer: { accepted: ['sí'] }, revision: 3, resetsProgressSince: 2 });
+    expect(revised.revision).toBe(3);
+    expect(revised.resetsProgressSince).toBe(2);
   });
 });

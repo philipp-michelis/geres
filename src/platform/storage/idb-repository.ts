@@ -49,24 +49,34 @@ function abortQuietly(tx: Tx | undefined): void {
   }
 }
 
-export async function openIdbRepository(factory: IDBFactory | null | undefined = globalThis.indexedDB): Promise<IdbRepository> {
+/** `version` ist nur für Migrationstests überschreibbar; die Anwendung verwendet immer `DB_VERSION`. */
+export async function openIdbRepository(factory: IDBFactory | null | undefined = globalThis.indexedDB, version: number = DB_VERSION): Promise<IdbRepository> {
   if (!factory) {
     throw new StorageError('unavailable', 'Dieser Browser stellt keinen lokalen Speicher (IndexedDB) bereit.');
   }
   try {
     // Über die übergebene Fabrik öffnen (statt über das globale `indexedDB`), damit Tests eine
     // frische Datenbank je Test verwenden können.
-    const request = factory.open(DB_NAME, DB_VERSION);
-    request.addEventListener('upgradeneeded', () => {
+    const request = factory.open(DB_NAME, version);
+    request.addEventListener('upgradeneeded', (event) => {
       const database = request.result;
-      database.createObjectStore('exercises', { keyPath: 'exerciseId' });
-      database.createObjectStore('drafts', { keyPath: 'exerciseId' });
-      database.createObjectStore('cards', { keyPath: 'cardId' });
-      database.createObjectStore('reviewLog', { autoIncrement: true });
-      database.createObjectStore('reviewSessions', { keyPath: 'id' });
-      database.createObjectStore('kv');
-      database.createObjectStore('snapshots', { keyPath: 'id' });
-      database.createObjectStore('device');
+      // Versionierte Migration: jeder Schritt läuft nur von der Version, in der er nötig wurde, und legt nur an,
+      // was fehlt. Ein späteres `DB_VERSION`-Update darf vorhandene Stores (und damit Lernstand) nie anfassen.
+      const oldVersion = (event as IDBVersionChangeEvent).oldVersion;
+      if (oldVersion < 1) {
+        const create = (name: string, options?: IDBObjectStoreParameters) => {
+          if (!database.objectStoreNames.contains(name)) database.createObjectStore(name, options);
+        };
+        create('exercises', { keyPath: 'exerciseId' });
+        create('drafts', { keyPath: 'exerciseId' });
+        create('cards', { keyPath: 'cardId' });
+        create('reviewLog', { autoIncrement: true });
+        create('reviewSessions', { keyPath: 'id' });
+        create('kv');
+        create('snapshots', { keyPath: 'id' });
+        create('device');
+      }
+      // Künftige Schritte: `if (oldVersion < 2) { … }` – nur additive Änderungen, Daten werden nicht gelöscht.
     });
     const db = await wrap(request);
     if (!db) throw new Error('IndexedDB lieferte keine Datenbankverbindung.');

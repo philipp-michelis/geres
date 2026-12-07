@@ -107,6 +107,9 @@ interface CommonInput {
   grammarIds?: string[];
   vocabIds?: string[];
   textId?: string;
+  /** Inhaltliche Fassung der Aufgabe (Standard 1). Eine Rechtschreibkorrektur erhöht sie nicht. */
+  revision?: number;
+  /** Erst ab dieser Fassung gelten alte Versuche nicht mehr (fachliche Änderung der Aufgabe). */
   resetsProgressSince?: number;
 }
 
@@ -114,7 +117,8 @@ function common(lesson: number, n: number, input: CommonInput) {
   return {
     id: exId(lesson, n),
     lessonId: lessonId(lesson),
-    revision: 1,
+    revision: input.revision ?? 1,
+    ...(input.resetsProgressSince !== undefined ? { resetsProgressSince: input.resetsProgressSince } : {}),
     title: input.title,
     goal: input.goal,
     prompt: input.prompt,

@@ -7,9 +7,9 @@ import {
   emptyLearningData, type CardState, type Draft, type ExerciseRecord, type Grade, type LearningData, type Position, type ReviewSession, type Settings,
 } from '../domain/learning-types.ts';
 import {
-  markWorked, recordAttempt, recordHelpOnly, recordSelfAssessment, type AttemptInput, type ExerciseMeta,
+  exerciseStatus, markWorked, recordAttempt, recordHelpOnly, recordSelfAssessment, type AttemptInput, type ExerciseMeta,
 } from '../domain/progress.ts';
-import { abortSession, applyReview, currentCardId, dueCards, ensureCards, startSession } from '../domain/srs.ts';
+import { abortSession, applyReview, currentCardId, dueCards, ensureCards, MAX_SESSION_CARDS, startSession } from '../domain/srs.ts';
 import { generateId, type Clock } from '../platform/clock.ts';
 import {
   createExportJson, exportFileName, prepareImport, replaceWithBackup, restoreSnapshot, type ExportMeta, type ImportPlan,
@@ -214,7 +214,9 @@ export class LearningStore {
       const draft: Draft = { exerciseId, text, revision: ex.revision, updatedAt: now };
       const existing = this.record(exerciseId);
       const batch: CommitBatch = { drafts: [draft] };
-      if (text.trim() !== '' && !existing?.worked) batch.exercises = [markWorked(existing, meta, now)];
+      // Maßgeblich ist der Status zur aktuellen Fassung der Aufgabe: ein durch Überarbeitung veralteter
+      // Eintrag zählt nicht als „bearbeitet“ und wird beim ersten neuen Text frisch markiert.
+      if (text.trim() !== '' && !exerciseStatus(existing, meta).worked) batch.exercises = [markWorked(existing, meta, now)];
       return this.commitNow(batch);
     });
   }
@@ -271,17 +273,21 @@ export class LearningStore {
   }
 
   /** Startet eine Wiederholungssitzung; eine noch aktive wird dabei ausdrücklich abgebrochen und protokolliert. */
-  startReview(args: { mode: ReviewSession['mode']; label: string; cardIds: readonly string[] }): Promise<ActionResult & { sessionId?: string }> {
+  startReview(args: { mode: ReviewSession['mode']; label: string; cardIds: readonly string[] }): Promise<ActionResult & { sessionId?: string; cards?: number; omitted?: number }> {
     return this.enqueue(async () => {
-      if (args.cardIds.length === 0) return { ok: false as const, message: 'Es gibt keine Karten zum Üben.' };
+      // Nur vorhandene, im Kurs bekannte Karten – ohne Doppelte und innerhalb der Obergrenze.
+      const existing = new Set(this.state.known.cards.map((c) => c.cardId));
+      const unique = [...new Set(args.cardIds)].filter((id) => existing.has(id));
+      if (unique.length === 0) return { ok: false as const, message: 'Es gibt keine Karten zum Üben.' };
+      const cardIds = unique.slice(0, MAX_SESSION_CARDS);
       const t = this.clock();
       const sessions: ReviewSession[] = [];
       const active = this.state.data.reviewSessions.find((s) => s.status === 'active');
       if (active) sessions.push(abortSession(active, t));
-      const session = startSession({ id: generateId('rev'), mode: args.mode, label: args.label, cardIds: args.cardIds, t });
+      const session = startSession({ id: generateId('rev'), mode: args.mode, label: args.label, cardIds, t });
       sessions.push(session);
       const r = await this.commitNow({ sessions });
-      return r.ok ? { ok: true as const, sessionId: session.id } : r;
+      return r.ok ? { ok: true as const, sessionId: session.id, cards: cardIds.length, omitted: unique.length - cardIds.length } : r;
     });
   }
 

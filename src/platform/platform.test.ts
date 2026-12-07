@@ -113,6 +113,25 @@ describe('IndexedDB-Adapter', () => {
     expect(loaded.exercises).toHaveLength(1);
   });
 
+  it('eine spätere Datenbankversion behält vorhandene Stores und den gesamten Lernstand (kein Totalverlust)', async () => {
+    const factory = new IDBFactory();
+    const v1 = await openIdbRepository(factory);
+    const original = sampleData();
+    await v1.commit({ exercises: original.exercises, drafts: original.drafts, cards: original.cards, sessions: original.reviewSessions, ...(original.position ? { position: original.position } : {}) });
+    // „App-Update mit höherer Datenbankversion“: der alte Tab schließt sich bei `versionchange` selbst
+    const v2 = await openIdbRepository(factory, 2);
+    const loaded = await v2.loadAll();
+    expect(loaded.skipped).toBe(0);
+    expect(loaded.data.exercises).toEqual(original.exercises);
+    expect(loaded.data.drafts).toEqual(original.drafts);
+    expect(loaded.data.cards).toHaveLength(original.cards.length);
+    expect(loaded.data.reviewSessions).toHaveLength(1);
+    expect(loaded.data.position).toEqual(original.position);
+    // und schreiben funktioniert weiter
+    await v2.commit({ drafts: [{ exerciseId: 'geres-ex-a1-l01-009', text: 'neu', revision: 1, updatedAt: T + 1 }] });
+    expect((await v2.loadAll()).data.drafts[0]?.text).toBe('neu');
+  });
+
   it('replaceAll ist atomar: ein Fehler mittendrin lässt den alten Stand vollständig bestehen', async () => {
     const repo = await openIdbRepository(new IDBFactory());
     const original = sampleData();
