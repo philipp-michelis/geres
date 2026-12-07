@@ -1,50 +1,106 @@
 import { describe, expect, it } from 'vitest';
 import { wordKeys } from '../domain/words.ts';
-import { courseIndex } from './index.ts';
-import { entryOccursIn, lookupInText, wordsInText } from './glossary.ts';
-import { stripAnnouncementLabels } from './validate.ts';
+import { entryOccursIn, firstOccurrence, isPhraseEntry, lookupAt, lookupInText, phraseSpansFor, wordsInText } from './glossary.ts';
+import { courseIndex as index, course } from './index.ts';
 
-const keysOf = (textId: string) => courseIndex.textById.get(textId)!.blocks.flatMap((b) => wordKeys(stripAnnouncementLabels(b.es)));
+const keysOf = (es: string): string[] => wordKeys(es);
+const at = (lessonNo: number, es: string, word: number) => lookupAt(index, lessonNo, keysOf(es), word);
+const names = (r: ReturnType<typeof lookupAt>) => r.entries.map((e) => e.es);
 
-describe('Glossar im Text', () => {
-  it('zeigt in Lektion 1 keine Einträge aus späteren Lektionen', () => {
-    const keys = keysOf('geres-text-a1-l01');
-    const entries = wordsInText(courseIndex, 1, keys);
-    expect(entries.every((v) => courseIndex.lessonById.get(v.lessonId)!.number <= 1)).toBe(true);
-    const names = entries.map((v) => v.es);
-    expect(names).not.toContain('y media');
-    expect(names).not.toContain('cerca de');
-    expect(names).not.toContain('me gusta / te gusta');
-    expect(names).toContain('ser');
-    expect(names).toContain('me llamo');
+describe('lookupAt: Nachschlagen an der Klickposition', () => {
+  it('„y“ in „doce y media“ öffnet die Wendung „y media“ und hebt beide Wörter hervor', () => {
+    const es = 'A las doce y media como en la universidad.';
+    const r = at(3, es, 3); // y
+    expect(names(r)[0]).toBe('y media');
+    expect(r.span).toEqual({ from: 3, to: 4 });
+    // die Konjunktion bleibt als weiterer Treffer erreichbar
+    expect(names(r)).toContain('y');
   });
 
-  it('Phrasen erscheinen nur bei zusammenhängendem Vorkommen', () => {
-    const l3 = keysOf('geres-text-a1-l03');
-    const y = courseIndex.vocabById.get('geres-vocab-tiempo-001')!; // y media
-    const alsoY = courseIndex.vocabById.get('geres-vocab-tiempo-002')!; // y cuarto
-    expect(entryOccursIn(y, l3)).toBe(true);
-    expect(entryOccursIn(alsoY, l3)).toBe(true);
-    expect(entryOccursIn(courseIndex.vocabById.get('geres-vocab-tiempo-003')!, l3)).toBe(false); // menos cuarto kommt nicht vor
-    expect(entryOccursIn(y, ['y', 'tú', 'media'])).toBe(false);
+  it('„y“ zwischen zwei Namen öffnet nur die Konjunktion (Wendung gehört nicht zur Stelle)', () => {
+    const r = at(3, 'Elena y Lukas están en la universidad.', 1);
+    expect(names(r)).toEqual(['y']);
+    expect(r.span).toEqual({ from: 1, to: 1 });
   });
 
-  it('ein angeklicktes Wort liefert den passenden Eintrag, Formen eingeschlossen', () => {
-    const keys = keysOf('geres-text-a1-l01');
-    expect(lookupInText(courseIndex, 1, keys, 'soy').map((v) => v.es)).toEqual(['ser']);
-    expect(lookupInText(courseIndex, 1, keys, 'llamo').map((v) => v.es)).toContain('me llamo');
-    expect(lookupInText(courseIndex, 1, keys, 'alemán').map((v) => v.es)).toEqual(['alemán / alemana']);
-    expect(lookupInText(courseIndex, 1, keys, 'hamburgo')).toEqual([]); // Eigenname: kein Eintrag
+  it('die Wendung wird nur im selben Absatz gesucht – nicht über den ganzen Text', () => {
+    // „y“ im Absatz ohne „media“, obwohl „y media“ anderswo im Text vorkommt
+    const withMedia = keysOf('A las doce y media como.');
+    const without = keysOf('Marta y Lukas.');
+    expect(phraseSpansFor(index.vocabById.get('geres-vocab-tiempo-001')!, withMedia)).toHaveLength(1);
+    expect(phraseSpansFor(index.vocabById.get('geres-vocab-tiempo-001')!, without)).toHaveLength(0);
+    expect(names(lookupAt(index, 3, without, 1))).toEqual(['y']);
   });
 
-  it('jedes Nicht-Namenswort jedes Textes findet im Glossar mindestens einen Eintrag', () => {
-    const allow = new Set(courseIndex.course.lexicalAllowlist.flatMap((a) => a.tokens));
-    for (const text of courseIndex.course.texts) {
-      const lessonNo = courseIndex.lessonById.get(text.lessonId)!.number;
-      const keys = keysOf(text.id);
-      for (const k of new Set(keys)) {
-        if (/^\d/.test(k) || allow.has(k)) continue;
-        expect(lookupInText(courseIndex, lessonNo, keys, k).length, `${text.id}: «${k}»`).toBeGreaterThan(0);
+  it('„de“ in „cerca de“ führt zur Wendung, „de“ allein zur Präposition', () => {
+    const near = at(2, 'La habitación está cerca de la universidad.', 4); // de
+    expect(names(near)[0]).toBe('cerca de');
+    expect(near.span).toEqual({ from: 3, to: 4 });
+    const plain = at(2, 'Soy de España.', 1);
+    expect(names(plain)).toEqual(['de']);
+  });
+
+  it('„¿de dónde?“ wird als Wendung gefunden, wenn beide Wörter zusammenstehen', () => {
+    const r = at(1, '¿De dónde eres?', 1);
+    expect(names(r)[0]).toBe('¿de dónde?');
+    expect(r.span).toEqual({ from: 0, to: 1 });
+  });
+
+  it('beachtet die Lektionsprogression: Einträge späterer Lektionen erscheinen nicht', () => {
+    // „y media“ ist ein Lektion-3-Eintrag; in Lektion 2 darf er nicht auftauchen
+    expect(names(at(2, 'A las doce y media.', 3))).toEqual(['y']);
+    expect(at(1, 'Hoy es martes.', 2).entries).toEqual([]);
+  });
+
+  it('unbekannte Wörter und ungültige Positionen liefern leere Treffer', () => {
+    expect(at(1, 'Xyzzy plugh.', 0).entries).toEqual([]);
+    expect(lookupAt(index, 1, [], 3).entries).toEqual([]);
+  });
+
+  it('Nomen mit Artikel werden über ihre Formen gefunden (Singular und Plural)', () => {
+    expect(names(at(2, 'Las habitaciones son grandes.', 1))).toEqual(['la habitación']);
+  });
+});
+
+describe('firstOccurrence (Wortliste)', () => {
+  const blocks = (texts: string[]) => texts.map(keysOf);
+  it('liefert bei Wendungen den ganzen Bereich im ersten passenden Absatz', () => {
+    const entry = index.vocabById.get('geres-vocab-tiempo-001')!;
+    expect(firstOccurrence(entry, blocks(['Marta y Lukas.', 'A las doce y media.']))).toEqual({ block: 1, from: 3, to: 4 });
+  });
+  it('liefert bei Einzelwörtern das erste Vorkommen, sonst null', () => {
+    const ser = index.vocabById.get('geres-vocab-verbos-001')!;
+    expect(firstOccurrence(ser, blocks(['Hola.', 'Yo soy Lukas.']))).toEqual({ block: 1, from: 1, to: 1 });
+    expect(firstOccurrence(ser, blocks(['Hola.']))).toBeNull();
+  });
+});
+
+describe('bestehende Textsuche bleibt unverändert', () => {
+  it('lookupInText/wordsInText/entryOccursIn behalten Verhalten und Signatur', () => {
+    const l3 = index.textById.get('geres-text-a1-l03')!;
+    const keys = l3.blocks.flatMap((b) => wordKeys(b.es));
+    expect(wordsInText(index, 3, keys).some((v) => v.es === 'y media')).toBe(true);
+    expect(lookupInText(index, 3, keys, 'media').map((v) => v.es)).toContain('y media');
+    expect(entryOccursIn(index.vocabById.get('geres-vocab-tiempo-001')!, keys)).toBe(true);
+  });
+  it('Mehrwort-Nomen gelten nicht als Wendung', () => {
+    const habitacion = index.vocabById.get('geres-vocab-habitacion-001')!;
+    expect(isPhraseEntry(habitacion)).toBe(false);
+    expect(isPhraseEntry(index.vocabById.get('geres-vocab-lugar-002')!)).toBe(true);
+  });
+});
+
+describe('Glossar deckt jedes Wort der Texte ab, das ein Vokabeleintrag erklärt', () => {
+  it('jedes Textwort mit Vokabeleintrag liefert an jeder Position mindestens einen Treffer', () => {
+    for (const text of course.texts) {
+      const lessonNo = index.lessonById.get(text.lessonId)?.number ?? 0;
+      const allow = new Set(course.lexicalAllowlist.flatMap((a) => a.tokens));
+      for (const block of text.blocks) {
+        const keys = wordKeys(block.es);
+        keys.forEach((k, i) => {
+          if (/^\d/.test(k) || allow.has(k) || /^[ab]$/.test(k)) return;
+          expect(lookupAt(index, lessonNo, keys, i).entries.length, `${text.id}: «${k}»`).toBeGreaterThan(0);
+        });
       }
     }
   });

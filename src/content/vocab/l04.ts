@@ -14,7 +14,7 @@ export const vocabL04 = [
     es: 'me gustan / te gustan', de: 'mir gefallen / dir gefallen', pos: 'wendung',
     acceptDe: ['ich mag', 'du magst', 'mir gefallen', 'dir gefallen', 'mir gefallen / dir gefallen'],
     acceptEs: ['me gustan', 'te gustan'],
-    forms: ['gustan'],
+    forms: ['me', 'te', 'gustan'],
     example: ['Me gustan los conciertos.', 'Ich mag Konzerte.'],
     context: 'Bei mehreren Dingen steht die Mehrzahlform {es|gustan}.',
   }),
