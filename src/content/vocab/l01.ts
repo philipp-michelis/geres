@@ -14,7 +14,7 @@ export const vocabL01 = [
     context: 'Wird bis etwa zum Mittag gesagt. Für den Nachmittag gibt es eine andere Grußformel (folgt später).',
   }),
   vocab(vocabId('saludos', 3), 1, {
-    es: 'mucho gusto', de: 'freut mich', pos: 'wendung', forms: ['mucho', 'gusto', 'encantado', 'encantada'], acceptDe: ['sehr erfreut', 'angenehm', 'freut mich sehr'],
+    es: 'mucho gusto', de: 'freut mich', pos: 'wendung', forms: ['mucho', 'gusto', 'encantado', 'encantada'], acceptEs: ['encantado', 'encantada'], acceptDe: ['sehr erfreut', 'angenehm', 'freut mich sehr'],
     example: ['Mucho gusto, Lukas.', 'Freut mich, Lukas.'],
     context: 'Beim Kennenlernen. Ebenfalls gebräuchlich: {es|encantado} (Mann) bzw. {es|encantada} (Frau).',
   }),
@@ -120,7 +120,7 @@ export const vocabL01 = [
   }),
   vocab(vocabId('personas', 2), 1, {
     es: 'estudiante', de: 'Student / Studentin', pos: 'nomen', gender: 'mf', plural: 'estudiantes', acceptEs: ['el estudiante', 'la estudiante'],
-    acceptDe: ['student', 'studentin', 'student/in', 'student / studentin', 'studierende', 'studierender', 'lernende', 'lernender'],
+    acceptDe: ['student', 'studentin', 'student/in', 'student / studentin', 'studierende', 'studierender'],
     example: ['Elena es estudiante.', 'Elena ist Studentin.'],
     context: 'Gleiche Form für Männer und Frauen; erst der Artikel (ab Lektion 2) zeigt das Geschlecht.',
   }),

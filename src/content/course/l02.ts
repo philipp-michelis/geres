@@ -1,5 +1,5 @@
-import type { Lesson, TextDoc } from '../../domain/content-types.ts';
-import { GRAMMAR, RIGHTS, choice, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
+import type { Lesson, LessonPart, TextDoc } from '../../domain/content-types.ts';
+import { GRAMMAR, RIGHTS, choice, exId, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
 import { vocabL02 } from '../vocab/l02.ts';
 
 const L = 2;
@@ -7,7 +7,7 @@ const L = 2;
 export const textL02: TextDoc = {
   id: textId(L),
   lessonId: lessonId(L),
-  revision: 1,
+  revision: 2,
   kind: 'anzeige',
   titleEs: 'Habitaciones A y B',
   titleDe: 'Zwei Zimmeranzeigen',
@@ -15,13 +15,21 @@ export const textL02: TextDoc = {
   blocks: [
     {
       heading: 'Habitación A – Madrid',
-      es: 'La habitación es grande y tranquila. Hay una cama, un armario y una mesa. La habitación está cerca de la universidad. La cocina y el baño están al lado de la habitación. 450 €.',
-      de: 'Das Zimmer ist groß und ruhig. Es gibt ein Bett, einen Schrank und einen Tisch. Das Zimmer ist in der Nähe der Universität. Die Küche und das Bad sind neben dem Zimmer. 450 €.',
+      es: 'La habitación es grande y tranquila. Hay una cama, un armario y una mesa.',
+      de: 'Das Zimmer ist groß und ruhig. Es gibt ein Bett, einen Schrank und einen Tisch.',
+    },
+    {
+      es: 'La habitación está cerca de la universidad. La cocina y el baño están al lado de la habitación. 450 €.',
+      de: 'Das Zimmer ist in der Nähe der Universität. Die Küche und das Bad sind neben dem Zimmer. 450 €.',
     },
     {
       heading: 'Habitación B – Valencia',
-      es: 'La habitación es pequeña y barata, pero está lejos de la universidad. Hay una cama y una silla, pero no hay mesa. El baño está en la habitación. 280 €.',
-      de: 'Das Zimmer ist klein und günstig, aber weit von der Universität entfernt. Es gibt ein Bett und einen Stuhl, aber keinen Tisch. Das Bad ist im Zimmer. 280 €.',
+      es: 'La habitación es pequeña y barata, pero está lejos de la universidad. Hay una cama y una silla, pero no hay mesa.',
+      de: 'Das Zimmer ist klein und günstig, aber weit von der Universität entfernt. Es gibt ein Bett und einen Stuhl, aber keinen Tisch.',
+    },
+    {
+      es: 'El baño está en la habitación. 280 €.',
+      de: 'Das Bad ist im Zimmer. 280 €.',
     },
     {
       speaker: 'Ana',
@@ -217,6 +225,160 @@ const exercises = [
     ],
     explanation: 'Selbstübung ohne Aufnahme und ohne automatische Bewertung: Du prüfst selbst, ob du die drei Muster {es|es}, {es|hay} und {es|está} flüssig benutzt.',
   }),
+  choice(L, 12, {
+    title: 'Check: un oder una?',
+    goal: 'Den unbestimmten Artikel zum Geschlecht des Nomens wählen.',
+    grammarIds: [GRAMMAR.artikel],
+    vocabIds: [vocabId('articulos', 2), vocabId('habitacion', 2)],
+    prompt: 'Du erwähnst zum ersten Mal ein Bett ({es|la cama}). Welche Form ist richtig?',
+    explanation: '{es|cama} ist weiblich, deshalb {es|una cama} („ein Bett“). {es|un} gehört zu männlichen Nomen wie {es|un armario}.',
+    options: [
+      opt('a', '{es|un cama}', 'Falsch: {es|un} ist männlich, {es|cama} aber weiblich.'),
+      opt('b', '{es|una cama}', 'Richtig: weibliches Nomen → {es|una}.', true),
+      opt('c', '{es|el cama}', 'Falsch: {es|el} ist männlich und bestimmt – du erwähnst das Bett zum ersten Mal und {es|cama} ist weiblich.'),
+    ],
+  }),
+  choice(L, 13, {
+    title: 'Check: Plural von habitación',
+    goal: 'Den Plural eines Nomens auf Konsonant mit Artikel bilden.',
+    grammarIds: [GRAMMAR.plural],
+    vocabIds: [vocabId('habitacion', 1)],
+    prompt: 'Wie heißt die Mehrzahl von {es|la habitación}?',
+    explanation: 'Nomen auf Konsonant bekommen {es|-es}: {es|la habitación} → {es|las habitaciones}. Der Akzent entfällt dabei; Artikel und Nomen stehen beide im Plural.',
+    options: [
+      opt('a', '{es|las habitación}', 'Falsch: Auch das Nomen steht im Plural – {es|habitaciones}.'),
+      opt('b', '{es|los habitaciones}', 'Falsch: {es|habitación} ist weiblich, der Plural-Artikel heißt {es|las}.'),
+      opt('c', '{es|las habitaciones}', 'Richtig: {es|-es} nach Konsonant, Artikel {es|las}.', true),
+    ],
+  }),
+];
+
+const parts: LessonPart[] = [
+  {
+    key: 'anzeigen',
+    title: 'Die Zimmeranzeigen lesen',
+    purpose: 'Du liest zwei Anzeigen und findest heraus, was es gibt und wo das Zimmer liegt.',
+    explain: [
+      { type: 'p', text: 'Lies die Anzeigen (Reiter „Text“). Zum Verstehen helfen dir zwei Wörter, die du im Schritt „hay und estar“ genauer ansiehst: {es|hay} heißt „es gibt“, {es|está} sagt, wo etwas ist.' },
+      {
+        type: 'examples',
+        items: [
+          { es: 'Hay una cama.', de: 'Es gibt ein Bett.' },
+          { es: 'La habitación está cerca de la universidad.', de: 'Das Zimmer ist in der Nähe der Universität.' },
+        ],
+      },
+    ],
+    vocabIds: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => vocabId('habitacion', n)),
+    exerciseIds: [exId(L, 1), exId(L, 2)],
+    checkCount: 0,
+  },
+  {
+    key: 'artikel-genus',
+    title: 'Artikel und Genus: el, la, un, una',
+    purpose: 'Du wählst den richtigen Artikel, denn jedes Nomen ist männlich oder weiblich.',
+    explain: [
+      { type: 'p', text: 'Spanische Nomen sind männlich oder weiblich; ein sächliches Geschlecht gibt es nicht. Der Artikel zeigt das Geschlecht:' },
+      {
+        type: 'table',
+        head: ['Artikel', 'männlich', 'weiblich'],
+        rows: [
+          ['bestimmt', '{es|el}', '{es|la}'],
+          ['unbestimmt', '{es|un}', '{es|una}'],
+        ],
+      },
+      {
+        type: 'examples',
+        title: 'Das Geschlecht stimmt nicht immer mit dem Deutschen überein',
+        items: [
+          { es: 'el armario', de: 'der Schrank', note: 'männlich wie im Deutschen' },
+          { es: 'la mesa', de: 'der Tisch', note: 'weiblich – im Deutschen männlich' },
+          { es: 'la cama', de: 'das Bett', note: 'weiblich – im Deutschen sächlich' },
+          { es: 'el baño', de: 'das Bad', note: 'männlich – im Deutschen sächlich' },
+        ],
+      },
+      { type: 'p', text: 'Lerne darum jedes Nomen mit seinem Artikel. Als Hilfe: Wörter auf {es|-o} sind meist männlich, auf {es|-a} und {es|-dad} meist weiblich.' },
+    ],
+    grammarIds: [GRAMMAR.artikel],
+    vocabIds: [vocabId('articulos', 1), vocabId('articulos', 2)],
+    exerciseIds: [exId(L, 3), exId(L, 12)],
+    checkCount: 1,
+  },
+  {
+    key: 'plural-adjektive',
+    title: 'Plural und Adjektive',
+    purpose: 'Du sagst „mehrere“ und beschreibst ein Zimmer mit passenden Adjektiven.',
+    explain: [
+      { type: 'p', text: 'Im Plural stehen Artikel und Nomen in der Mehrzahl: Nomen auf Vokal bekommen {es|-s}, Nomen auf Konsonant {es|-es}.' },
+      {
+        type: 'table',
+        head: ['Einzahl', 'Mehrzahl', 'Regel'],
+        rows: [
+          ['{es|la cama}', '{es|las camas}', 'Vokal + {es|-s}'],
+          ['{es|la habitación}', '{es|las habitaciones}', 'Konsonant + {es|-es}; der Akzent entfällt'],
+        ],
+      },
+      { type: 'p', text: 'Das Adjektiv richtet sich nach Geschlecht UND Zahl des Nomens: {es|La habitación es pequeña.} – {es|Los armarios son pequeños.} Adjektive auf {es|-e} wie {es|grande} haben für männlich und weiblich dieselbe Form.' },
+      {
+        type: 'table',
+        head: ['Zahl', 'männlich', 'weiblich'],
+        rows: [
+          ['Einzahl', '{es|pequeño}', '{es|pequeña}'],
+          ['Mehrzahl', '{es|pequeños}', '{es|pequeñas}'],
+        ],
+      },
+      { type: 'warn', text: 'Das ñ in {es|pequeño} ist ein eigener Buchstabe, kein Akzent: Es darf nicht durch ein einfaches n ersetzt werden.' },
+    ],
+    grammarIds: [GRAMMAR.plural],
+    vocabIds: [vocabId('adjetivos', 1), vocabId('adjetivos', 2), vocabId('adjetivos', 3), vocabId('adjetivos', 4), vocabId('palabras', 5)],
+    exerciseIds: [exId(L, 5), exId(L, 6), exId(L, 13)],
+    checkCount: 1,
+  },
+  {
+    key: 'hay-estar',
+    title: 'hay und estar: es gibt … / es ist …',
+    purpose: 'Du sagst, was es in einem Zimmer gibt und wo etwas ist.',
+    explain: [
+      { type: 'p', text: 'Im Deutschen heißt beides oft „sein“ oder „es gibt“. Im Spanischen fragst du dich: Geht es um **Existenz** oder um **Ort**?' },
+      {
+        type: 'table',
+        head: ['Funktion', 'Wort', 'Beispiel'],
+        rows: [
+          ['Existenz: „es gibt“', '{es|hay}', '{es|Hay una cama.}'],
+          ['Ort eines bestimmten Dinges', '{es|estar}', '{es|La cocina está al lado de la habitación.}'],
+        ],
+      },
+      { type: 'rule', title: 'hay', text: '{es|hay} ist unveränderlich. Danach steht der unbestimmte Artikel oder gar keiner, nicht {es|el} oder {es|la}. Verneint: {es|No hay mesa.}' },
+      { type: 'rule', title: 'estar', text: '{es|estar} nennt den Ort eines bestimmten Dinges. Typische Ortsangaben: {es|en}, {es|cerca de}, {es|lejos de}, {es|al lado de}. Die Frage heißt {es|¿Dónde está …?}' },
+      {
+        type: 'table',
+        caption: 'estar (unregelmäßig)',
+        head: ['Person', 'estar'],
+        rows: [
+          ['ich', '{es|estoy}'],
+          ['du', '{es|estás}'],
+          ['er / sie / Sie', '{es|está}'],
+          ['wir', '{es|estamos}'],
+          ['ihr', '{es|estáis}'],
+          ['sie / Sie (Mehrzahl)', '{es|están}'],
+        ],
+      },
+    ],
+    grammarIds: [GRAMMAR.hayEstar],
+    vocabIds: [vocabId('verbos', 2), vocabId('verbos', 3), vocabId('lugar', 1), vocabId('lugar', 2), vocabId('lugar', 3), vocabId('lugar', 4), vocabId('preguntas', 3), vocabId('preguntas', 6), vocabId('preguntas', 7)],
+    exerciseIds: [exId(L, 4), exId(L, 7), exId(L, 8), exId(L, 9)],
+    checkCount: 0,
+  },
+  {
+    key: 'abschluss',
+    title: 'Abschluss: ein Zimmer beschreiben',
+    purpose: 'Du beschreibst ein Zimmer schriftlich und mündlich: wie es ist, was es gibt, wo es liegt.',
+    explain: [
+      { type: 'p', text: 'Drei Muster tragen deine Beschreibung: {es|es} + Adjektiv (wie ist es?), {es|hay} (was gibt es?) und {es|está} (wo ist es?). Die Anzeigen sind dein Vorbild.' },
+    ],
+    vocabIds: [],
+    exerciseIds: [exId(L, 10), exId(L, 11)],
+    checkCount: 0,
+  },
 ];
 
 export const lesson02: Lesson = {
@@ -225,7 +387,7 @@ export const lesson02: Lesson = {
   title: 'Ein Zimmer und seine Umgebung',
   level: 'A1',
   variety: 'es-ES',
-  revision: 1,
+  revision: 2,
   situation: 'Du suchst ein Zimmer und vergleichst zwei einfache Anzeigen: Was gibt es? Wie ist es? Wo liegt es?',
   goals: [
     'Ich kann ein Zimmer mit einfachen Adjektiven beschreiben.',
@@ -234,13 +396,14 @@ export const lesson02: Lesson = {
   ],
   recommended: 'Lektion 1 (Pronomen, {es|ser}, einfache Fragen) – empfohlen, nicht verpflichtend.',
   focus: ['Artikel, Genus, Plural', 'Adjektive angleichen', 'hay, estar und ser nach Funktion', 'wenige Ortsangaben'],
-  estimatedMinutes: 50,
+  estimatedMinutes: 55,
   textId: textId(L),
   vocabIds: vocabL02.map((v) => v.id),
   grammarIds: [GRAMMAR.ser, GRAMMAR.artikel, GRAMMAR.plural, GRAMMAR.hayEstar],
-  exerciseIds: exercises.map((e) => e.id),
+  parts,
+  exerciseIds: parts.flatMap((p) => p.exerciseIds),
   rights: RIGHTS,
-  review: review([], ['Lernbelastung: Diese Lektion führt viele Neuerungen zugleich ein (Artikel, Genus, Plural, Adjektive, hay, estar); ob das für Lernende angemessen ist, ist noch nicht erprobt.']),
+  review: review([], ['Lernbelastung: Die Lektion ist jetzt in fünf Lernschritte gegliedert (Anzeigen lesen, Artikel/Genus, Plural/Adjektive, hay/estar, Abschluss); ob das die Belastung für Lernende ausreichend senkt, ist noch nicht erprobt.']),
 };
 
 export const exercisesL02 = exercises;

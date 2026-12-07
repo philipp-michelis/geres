@@ -1,4 +1,4 @@
-import type { Lesson, TextDoc } from '../../domain/content-types.ts';
+import type { Lesson, LessonPart, TextDoc } from '../../domain/content-types.ts';
 import { GRAMMAR, RIGHTS, choice, exId, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
 import { vocabL01 } from '../vocab/l01.ts';
 
@@ -7,7 +7,7 @@ const L = 1;
 export const textL01: TextDoc = {
   id: textId(L),
   lessonId: lessonId(L),
-  revision: 1,
+  revision: 2,
   kind: 'dialog',
   titleEs: 'Hola, buenos días',
   titleDe: 'Der erste Tag im Spanischkurs',
@@ -25,23 +25,13 @@ export const textL01: TextDoc = {
     },
     {
       speaker: 'Marta',
-      es: 'Soy de España, de Valencia. Mucho gusto, Lukas.',
-      de: 'Ich bin aus Spanien, aus Valencia. Freut mich, Lukas.',
-    },
-    {
-      speaker: 'Lukas',
-      es: 'Mucho gusto. ¿Cómo se llama ella?',
-      de: 'Freut mich. Wie heißt sie?',
-    },
-    {
-      speaker: 'Marta',
-      es: 'Se llama Elena. Elena, ¿de dónde eres?',
-      de: 'Sie heißt Elena. Elena, woher bist du?',
+      es: 'Soy de España, de Valencia. Mucho gusto, Lukas. Ella se llama Elena. Elena, ¿de dónde eres?',
+      de: 'Ich bin aus Spanien, aus Valencia. Freut mich, Lukas. Sie heißt Elena. Elena, woher bist du?',
     },
     {
       speaker: 'Elena',
-      es: 'Soy italiana. Y tú, Lukas, ¿eres alemán?',
-      de: 'Ich bin Italienerin. Und du, Lukas, bist du Deutscher?',
+      es: 'Mucho gusto, Lukas. Soy italiana. Y tú, ¿eres alemán?',
+      de: 'Freut mich, Lukas. Ich bin Italienerin. Und du, bist du Deutscher?',
     },
     {
       speaker: 'Lukas',
@@ -144,10 +134,12 @@ const exercises = [
     goal: 'Ein Fragewort an den Anfang stellen und die Frage korrekt bilden.',
     grammarIds: [GRAMMAR.fragen, GRAMMAR.ser],
     prompt: 'Ordne die Wörter zu der Frage: „Woher bist du?“',
-    tokens: ['eres', '¿De', 'tú?', 'dónde'],
-    solutions: [['¿De', 'dónde', 'eres', 'tú?']],
+    tokens: ['eres?', '¿De', 'dónde'],
+    solutions: [['¿De', 'dónde', 'eres?']],
     hints: ['Das Fragewort steht ganz vorn.'],
-    explanation: '{es|¿De dónde eres?} – das Fragewort steht vorn, dann die Verbform. {es|tú} kann am Ende stehen und betont „du“: {es|¿De dónde eres tú?} Ohne Betonung lässt man es weg.',
+    explanation: '{es|¿De dónde eres?} – die Wendung {es|de dónde} steht vorn, dann die Verbform. Das Pronomen {es|tú} lässt man weg; es kommt nur zur Betonung dazu: {es|¿De dónde eres tú?}',
+    revision: 2,
+    resetsProgressSince: 2,
   }),
   short(L, 8, {
     title: 'Verneinen mit no',
@@ -167,10 +159,11 @@ const exercises = [
   }),
   write(L, 9, {
     title: 'Meine Vorstellung für die Gruppe',
-    goal: 'Sich in vier bis fünf einfachen Sätzen vorstellen.',
+    goal: 'Sich in vier bis sechs einfachen Sätzen vorstellen.',
     grammarIds: [GRAMMAR.ser, GRAMMAR.fragen],
     vocabIds: [vocabId('saludos', 4), vocabId('palabras', 4), vocabId('personas', 2)],
-    prompt: 'Schreibe vier bis fünf kurze Sätze, mit denen du dich der Kursgruppe vorstellst. Dein Entwurf wird automatisch lokal gespeichert, du kannst jederzeit weiterschreiben.',
+    prompt: 'Schreibe vier bis sechs kurze Sätze, mit denen du dich der Kursgruppe vorstellst. Dein Entwurf wird automatisch lokal gespeichert, du kannst jederzeit weiterschreiben.',
+    revision: 2,
     brief: {
       addressee: 'Die anderen Teilnehmenden im Spanischkurs',
       purpose: 'Du stellst dich kurz vor und stellst eine Frage an die Gruppe.',
@@ -198,12 +191,13 @@ const exercises = [
     title: 'Mich laut vorstellen',
     goal: 'Die eigene Vorstellung mündlich üben.',
     grammarIds: [GRAMMAR.ser],
-    prompt: 'Stelle dich laut vor, als wärst du neu im Kurs. Sprich ohne abzulesen; schaue danach in den Mustertext.',
+    prompt: 'Stelle dich laut vor, als wärst du neu im Kurs, und frage am Ende die Gruppe. Sprich ohne abzulesen; schaue danach in den Mustertext.',
+    revision: 2,
     role: 'Du bist neu im Spanischkurs und sprichst zur Gruppe.',
-    cues: ['{es|me llamo …}', '{es|soy de …}', '{es|soy estudiante}', '{es|¿Y tú? ¿Cómo te llamas?}'],
+    cues: ['{es|me llamo …}', '{es|soy de …}', '{es|soy estudiante}', '{es|¿Y vosotros? ¿De dónde sois?}'],
     sample: {
-      es: 'Hola, me llamo Lukas. Soy de Alemania. Soy estudiante. ¿Y tú? ¿Cómo te llamas?',
-      de: 'Hallo, ich heiße Lukas. Ich bin aus Deutschland. Ich bin Student. Und du? Wie heißt du?',
+      es: 'Hola, me llamo Lukas. Soy de Alemania. Soy estudiante. ¿Y vosotros? ¿De dónde sois?',
+      de: 'Hallo, ich heiße Lukas. Ich bin aus Deutschland. Ich bin Student. Und ihr? Woher seid ihr?',
     },
     checklist: [
       'Ich habe laut gesprochen und nicht nur gelesen.',
@@ -212,6 +206,148 @@ const exercises = [
     ],
     explanation: 'Das ist eine Selbstübung: Die App nimmt nichts auf und bewertet keine Aussprache. Sprechen festigt die Wendungen, die du schreibst – mehr Hör- und Sprechmaterial folgt in einer späteren Sitzung.',
   }),
+  choice(L, 11, {
+    title: 'Check: Sie oder du?',
+    goal: 'Erkennen, dass {es|usted} dieselbe Verbform wie {es|él/ella} braucht.',
+    grammarIds: [GRAMMAR.ser],
+    vocabIds: [vocabId('pronombres', 4), vocabId('verbos', 1)],
+    prompt: 'Du sprichst eine fremde, ältere Person höflich mit „Sie“ an: „Woher sind Sie?“ Welche Frage ist richtig?',
+    explanation: '{es|usted} ist höflich, das Verb steht aber in der dritten Person wie bei {es|él/ella}: {es|es}. So fragst du: {es|¿De dónde es usted?}',
+    options: [
+      opt('a', '{es|¿De dónde eres usted?}', 'Falsch: {es|eres} gehört zu {es|tú} (du), nicht zu {es|usted}.'),
+      opt('b', '{es|¿De dónde es usted?}', 'Richtig: {es|usted} verlangt dieselbe Form wie {es|él/ella}.', true),
+      opt('c', '{es|¿De dónde soy usted?}', 'Falsch: {es|soy} gehört zu {es|yo} (ich).'),
+    ],
+  }),
+  choice(L, 12, {
+    title: 'Check: wir, ihr oder sie?',
+    goal: 'Aus der Sprechsituation die richtige Plural-Form von {es|ser} wählen.',
+    grammarIds: [GRAMMAR.ser],
+    vocabIds: [vocabId('pronombres', 5), vocabId('personas', 2)],
+    prompt: 'Elena und Lukas stellen sich gemeinsam der Gruppe vor und sprechen über sich beide. Welche Aussage passt?',
+    explanation: '„Wir“ = {es|nosotros} → {es|somos}; „ihr“ = {es|vosotros} → {es|sois}; „sie“ = {es|ellos} → {es|son}. Entscheidend ist, wer spricht und über wen.',
+    options: [
+      opt('a', '{es|Son estudiantes.}', 'Falsch: {es|son} sagt „sie sind“ – über andere, nicht über sich selbst.'),
+      opt('b', '{es|Sois estudiantes.}', 'Falsch: {es|sois} heißt „ihr seid“ und spricht die Gruppe an.'),
+      opt('c', '{es|Somos estudiantes.}', 'Richtig: Wer sich selbst mitmeint, sagt „wir“: {es|somos}.', true),
+    ],
+  }),
+];
+
+const parts: LessonPart[] = [
+  {
+    key: 'dialog',
+    title: 'Der Dialog: sich vorstellen',
+    purpose: 'Du verstehst, wie sich Menschen im Spanischkurs vorstellen, und sagst selbst, wie du heißt.',
+    explain: [
+      { type: 'p', text: 'Lies zuerst den Dialog (Reiter „Text“). Für den Anfang genügen drei feste Wendungen, die du als Ganzes lernst:' },
+      {
+        type: 'examples',
+        items: [
+          { es: 'Me llamo Lukas.', de: 'Ich heiße Lukas.' },
+          { es: '¿Cómo te llamas?', de: 'Wie heißt du?' },
+          { es: 'Ella se llama Elena.', de: 'Sie heißt Elena.' },
+        ],
+      },
+      { type: 'p', text: 'Wie diese Formen gebildet werden, erklärt eine spätere Lektion. Du kannst dich auch einfach mit {es|Soy Lukas.} vorstellen.' },
+    ],
+    vocabIds: [vocabId('saludos', 1), vocabId('saludos', 2), vocabId('saludos', 3), vocabId('saludos', 4), vocabId('saludos', 5), vocabId('saludos', 6), vocabId('palabras', 1), vocabId('palabras', 3)],
+    exerciseIds: [exId(L, 1), exId(L, 2), exId(L, 5)],
+    checkCount: 0,
+  },
+  {
+    key: 'ich-du-er',
+    title: 'ich, du, er/sie: soy, eres, es',
+    purpose: 'Du sagst, wer du bist und woher du kommst, und sprichst über eine andere Person.',
+    explain: [
+      { type: 'p', text: 'Mit {es|ser} nennst du, **wer** jemand ist, **woher** er kommt und **was** er ist. Das Verb ist unregelmäßig. Zuerst lernst du nur die drei Formen für eine Person:' },
+      {
+        type: 'table',
+        head: ['Person', 'Pronomen', 'ser', 'Beispiel'],
+        rows: [
+          ['ich', '{es|yo}', '{es|soy}', '{es|Soy Lukas.}'],
+          ['du', '{es|tú}', '{es|eres}', '{es|¿Eres alemán?}'],
+          ['er / sie / Sie (höflich)', '{es|él / ella / usted}', '{es|es}', '{es|Ella es italiana.}'],
+        ],
+      },
+      { type: 'rule', title: 'Das Pronomen lässt du meist weg', text: 'Die Verbform zeigt schon die Person: {es|Soy de Alemania.} Das Pronomen steht nur zur Betonung: {es|Yo soy de Alemania, ¿y tú?}' },
+      {
+        type: 'examples',
+        items: [
+          { es: 'Soy de Hamburgo.', de: 'Ich bin aus Hamburg.', note: 'Herkunft mit {es|de}.' },
+          { es: 'Marta es profesora.', de: 'Marta ist Lehrerin.', note: 'Berufe stehen nach {es|ser} ohne Artikel.' },
+        ],
+      },
+      {
+        type: 'contrast',
+        title: 'Du oder Sie?',
+        items: [
+          { es: '¿De dónde eres?', de: 'Woher bist du?', note: 'Du-Form, {es|tú}.' },
+          { es: '¿De dónde es usted?', de: 'Woher sind Sie?', note: 'Höflich, {es|usted}: das Verb steht wie bei {es|él/ella}.' },
+        ],
+      },
+    ],
+    grammarIds: [GRAMMAR.ser],
+    vocabIds: [vocabId('pronombres', 1), vocabId('pronombres', 2), vocabId('pronombres', 3), vocabId('pronombres', 4), vocabId('verbos', 1), vocabId('palabras', 4), vocabId('preguntas', 1), vocabId('personas', 1), vocabId('personas', 2)],
+    exerciseIds: [exId(L, 3), exId(L, 11)],
+    checkCount: 1,
+  },
+  {
+    key: 'wir-ihr-sie',
+    title: 'wir, ihr, sie: somos, sois, son',
+    purpose: 'Du sprichst über mehrere Personen: über dich und andere, über die Gruppe.',
+    explain: [
+      { type: 'p', text: 'Die drei Formen für mehrere Personen:' },
+      {
+        type: 'table',
+        head: ['Person', 'Pronomen', 'ser', 'Beispiel'],
+        rows: [
+          ['wir', '{es|nosotros / nosotras}', '{es|somos}', '{es|Somos estudiantes.}'],
+          ['ihr', '{es|vosotros / vosotras}', '{es|sois}', '{es|¿Sois de España?}'],
+          ['sie / Sie (Mehrzahl)', '{es|ellos / ellas / ustedes}', '{es|son}', '{es|Ellos son de Italia.}'],
+        ],
+      },
+      { type: 'p', text: '{es|ustedes} ist überall die höfliche Mehrzahl („Sie“). Für „ihr“ sagt man in Spanien {es|vosotros}; in Lateinamerika ersetzt {es|ustedes} zusätzlich {es|vosotros}. Beides ist Standardsprache; geres arbeitet zunächst mit dem europäischen Spanisch.' },
+      { type: 'warn', text: 'Nationalitäten richten sich nach der Person: {es|alemán} (Mann), {es|alemana} (Frau). Sie werden klein geschrieben.' },
+    ],
+    grammarIds: [GRAMMAR.ser],
+    vocabIds: [vocabId('pronombres', 5), vocabId('pronombres', 6), vocabId('pronombres', 7), vocabId('paises', 1), vocabId('paises', 2), vocabId('paises', 3), vocabId('nacionalidades', 1), vocabId('nacionalidades', 2), vocabId('nacionalidades', 3)],
+    exerciseIds: [exId(L, 4), exId(L, 12)],
+    checkCount: 1,
+  },
+  {
+    key: 'fragen-verneinen',
+    title: 'Fragen stellen und verneinen',
+    purpose: 'Du fragst nach Name und Herkunft und sagst, was nicht stimmt.',
+    explain: [
+      { type: 'p', text: 'Spanische Fragen werden von {es|¿ … ?} eingerahmt: Das umgekehrte Fragezeichen {es|¿} steht am Anfang, {es|?} am Ende.' },
+      {
+        type: 'examples',
+        items: [
+          { es: '¿Cómo te llamas?', de: 'Wie heißt du?' },
+          { es: '¿De dónde eres?', de: 'Woher bist du?' },
+          { es: '¿Eres alemán?', de: 'Bist du Deutscher?', note: 'Ja/Nein-Frage: Die Wortstellung bleibt, die Betonung steigt.' },
+        ],
+      },
+      { type: 'warn', text: 'Fragewörter tragen immer einen Akzent: {es|cómo}, {es|dónde}, {es|quién}.' },
+      { type: 'rule', title: 'Verneinung mit no', text: '{es|no} steht direkt vor dem Verb: {es|No soy de Berlín.} In der Antwort kommt es zweimal vor: {es|No, no soy de Berlín.} – das erste {es|no} heißt „nein“, das zweite verneint das Verb.' },
+    ],
+    grammarIds: [GRAMMAR.fragen],
+    vocabIds: [vocabId('palabras', 2), vocabId('preguntas', 2)],
+    exerciseIds: [exId(L, 6), exId(L, 7), exId(L, 8)],
+    checkCount: 0,
+  },
+  {
+    key: 'abschluss',
+    title: 'Abschluss: dich vorstellen',
+    purpose: 'Du stellst dich schriftlich und mündlich vor, mit allem, was du bisher kannst.',
+    explain: [
+      { type: 'p', text: 'Nimm den Dialog als Vorbild: Name ({es|me llamo}), Herkunft ({es|soy de}), ein Beruf oder {es|soy estudiante} und eine Frage an die Gruppe. Vergleiche danach mit der Musterantwort.' },
+    ],
+    vocabIds: [],
+    exerciseIds: [exId(L, 9), exId(L, 10)],
+    checkCount: 0,
+  },
 ];
 
 export const lesson01: Lesson = {
@@ -220,7 +356,7 @@ export const lesson01: Lesson = {
   title: 'Ankommen und sich vorstellen',
   level: 'A1',
   variety: 'es-ES',
-  revision: 1,
+  revision: 2,
   situation: 'Erster Tag im Spanischkurs: Du lernst die Lehrerin und eine Mitstudentin kennen und stellst dich vor.',
   goals: [
     'Ich kann sagen, wie ich heiße, und nach dem Namen fragen.',
@@ -229,11 +365,12 @@ export const lesson01: Lesson = {
   ],
   recommended: 'Keine Vorkenntnisse nötig.',
   focus: ['Pronomen und ser', 'me llamo als feste Wendung', 'einfache Fragen und Verneinung mit no'],
-  estimatedMinutes: 40,
+  estimatedMinutes: 45,
   textId: textId(L),
   vocabIds: vocabL01.map((v) => v.id),
   grammarIds: [GRAMMAR.ser, GRAMMAR.fragen],
-  exerciseIds: exercises.map((e) => e.id),
+  parts,
+  exerciseIds: parts.flatMap((p) => p.exerciseIds),
   rights: RIGHTS,
   review: review(),
 };

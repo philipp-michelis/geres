@@ -87,18 +87,25 @@ describe('LearningStore: gemeinsamer Lernstand', () => {
   });
 
   it('Entwurf nach fachlicher Überarbeitung der Aufgabe: „bearbeitet“ wird mit dem neuen Text frisch gesetzt', async () => {
-    const original = courseIndex.exerciseById.get(EX_WRITE)!;
-    const revisedCourse = {
-      ...course,
-      exercises: course.exercises.map((e) => (e.id === EX_WRITE ? { ...e, revision: 2, resetsProgressSince: 2 } : e)),
-    };
+    // unabhängig von den echten Fassungsnummern: Fassung 1 vorher, Fassung 2 mit Reset nachher
+    const withRevision = (revision: number, reset?: number) =>
+      buildIndex({
+        ...course,
+        exercises: course.exercises.map((e) => {
+          if (e.id !== EX_WRITE) return e;
+          const copy = { ...e, revision } as typeof e;
+          if (reset !== undefined) copy.resetsProgressSince = reset;
+          else delete copy.resetsProgressSince;
+          return copy;
+        }),
+      });
     const repo = new MemoryRepository();
-    const before = make(repo);
+    const before = new LearningStore({ repo, index: withRevision(1), clock: fixedClock(T), appVersion: '0.1.0' });
     await before.init();
     await before.saveDraft(EX_WRITE, 'Hola');
-    expect(exerciseStatus(before.getState().data.exercises[0], { id: EX_WRITE, revision: original.revision }).worked).toBe(true);
+    expect(exerciseStatus(before.getState().data.exercises[0], { id: EX_WRITE, revision: 1 }).worked).toBe(true);
 
-    const after = new LearningStore({ repo, index: buildIndex(revisedCourse), clock: fixedClock(T + 1000), appVersion: '0.1.0' });
+    const after = new LearningStore({ repo, index: withRevision(2, 2), clock: fixedClock(T + 1000), appVersion: '0.1.0' });
     await after.init();
     const meta = { id: EX_WRITE, revision: 2, resetsProgressSince: 2 };
     expect(exerciseStatus(after.getState().known.exercises[0], meta).outdated).toBe(true);

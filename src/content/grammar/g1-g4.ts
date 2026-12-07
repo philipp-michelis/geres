@@ -70,7 +70,7 @@ export const grammarSer: GrammarArticle = {
 
 export const grammarFragen: GrammarArticle = {
   id: GRAMMAR.fragen,
-  revision: 1,
+  revision: 2,
   title: 'Fragen und Negation',
   summary: 'Fragen erkennst du an {es|¿ … ?} und am Fragewort; verneint wird mit {es|no} direkt vor dem Verb.',
   level: 'A1',
@@ -108,6 +108,10 @@ export const grammarFragen: GrammarArticle = {
         ['{es|¿dónde?}', 'wo', '{es|¿Dónde está la cocina?}'],
         ['{es|¿a qué hora?}', 'um wie viel Uhr', '{es|¿A qué hora quedamos?}'],
       ],
+    },
+    {
+      type: 'p',
+      text: 'In Lektion 1 brauchst du nur {es|¿cómo?}, {es|¿de dónde?} und {es|¿quién?}. {es|¿Qué?}, {es|¿dónde?} und {es|¿a qué hora?} samt den Beispielen mit Zimmer und Uhrzeit gehören zu den Lektionen 2 und 3 – sie stehen hier schon für später.',
     },
     {
       type: 'warn',
