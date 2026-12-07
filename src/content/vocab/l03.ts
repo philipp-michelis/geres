@@ -162,6 +162,6 @@ export const vocabL03 = [
   vocab(vocabId('palabras', 7), 3, {
     es: 'vale', de: 'okay', pos: 'wendung', acceptDe: ['ok', 'einverstanden', 'in ordnung', 'alles klar', 'okay / einverstanden'],
     example: ['¿Quedamos a las ocho? – Vale.', 'Treffen wir uns um acht? – Okay.'],
-    context: 'Sehr gebräuchlich in Spanien für „okay, einverstanden“. In anderen Varietäten sind andere Wörter üblich (z. B. {es|bueno}) – beides ist Standardsprache.',
+    context: 'Sehr gebräuchlich in Spanien für „okay, einverstanden“. In anderen Varietäten sind andere Wörter üblich (z. B. {es|bueno}) – beides ist üblich.',
   }),
 ];

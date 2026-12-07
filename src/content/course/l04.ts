@@ -165,7 +165,7 @@ const exercises = [
     skill: 'wortschatz',
     grammarIds: [GRAMMAR.zahlen, GRAMMAR.hayEstar],
     vocabIds: [vocabId('ocio', 4), vocabId('ocio', 5)],
-    prompt: 'Schreibe auf Spanisch: „Das Konzert ist am Samstag um acht.“',
+    prompt: 'Schreibe auf Spanisch: „Das Konzert ist am Samstag um acht.“ Schreibe die Uhrzeit mit Zahlwort, nicht mit Ziffer.',
     hints: ['Tag: {es|el sábado}. Uhrzeit: {es|a las ocho}. Das Verb: {es|ser}.'],
     explanation: '{es|El concierto es el sábado a las ocho.} Bei Veranstaltungen und Zeitangaben steht {es|ser} ({es|es}), nicht {es|estar}. Der Tag steht mit {es|el}, die Uhrzeit mit {es|a las}.',
     answer: {
@@ -174,6 +174,7 @@ const exercises = [
         { text: 'El concierto es a las ocho el sábado', note: 'Auch möglich: Uhrzeit vor dem Tag.' },
         { text: 'El sábado el concierto es a las ocho', note: 'Auch möglich: der Tag steht vorn.' },
       ],
+      nearMisses: [{ text: 'El concierto es el sábado a las 8', message: 'Inhaltlich richtig – schreibe die Zahl hier aber als Wort: {es|ocho}.' }],
       knownWrong: [{ text: 'El concierto está el sábado a las ocho', message: 'Für den Zeitpunkt einer Veranstaltung steht {es|ser}: {es|es}, nicht {es|está}.' }],
     },
   }),
@@ -212,7 +213,7 @@ const exercises = [
     grammarIds: [GRAMMAR.gustar],
     prompt: 'Lade laut eine Freundin oder einen Freund zu einer Veranstaltung ein. Sprich in ganzen Sätzen und schaue danach in den Mustertext.',
     role: 'Du rufst eine Freundin an und lädst sie zum Konzert im Park ein.',
-    cues: ['{es|Me gusta …. ¿Y a ti?}', '{es|El sábado hay …}', '{es|¿Quedamos a las …?}'],
+    cues: ['{es|Me gusta … ¿Y a ti?}', '{es|El sábado hay …}', '{es|¿Quedamos a las …?}'],
     sample: {
       es: 'Hola, Ana. Me gusta la música. ¿Y a ti? El sábado hay un concierto en el parque. ¿Quedamos a las ocho?',
       de: 'Hallo, Ana. Ich mag Musik. Und du? Am Samstag gibt es ein Konzert im Park. Treffen wir uns um acht?',
@@ -265,7 +266,7 @@ const parts: LessonPart[] = [
     title: 'Abschluss: Veranstaltung planen und einladen',
     purpose: 'Du nennst Tag, Uhrzeit und Ort einer Veranstaltung und lädst jemanden ein.',
     explain: [
-      { type: 'p', text: 'Hier kommt alles zusammen: Tag und Uhrzeit ({es|el sábado, a las ocho}), Ort ({es|en el parque}) und was dir gefällt ({es|me gusta …}). Die Einladung im Gespräch zwischen Elena und Lukas ist dein Vorbild.' },
+      { type: 'p', text: 'Hier kommt alles zusammen: Tag und Uhrzeit ({es|el sábado, a las ocho}), Ort ({es|en el parque}) und was dir gefällt ({es|me gusta …}). Für den Zeitpunkt einer Veranstaltung steht {es|ser}: {es|El concierto es el sábado a las ocho.} Die Einladung im Gespräch zwischen Elena und Lukas ist dein Vorbild.' },
     ],
     grammarIds: [GRAMMAR.hayEstar],
     vocabIds: [],

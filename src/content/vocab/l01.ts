@@ -16,7 +16,7 @@ export const vocabL01 = [
   vocab(vocabId('saludos', 3), 1, {
     es: 'mucho gusto', de: 'freut mich', pos: 'wendung', forms: ['mucho', 'gusto', 'encantado', 'encantada'], acceptEs: ['encantado', 'encantada'], acceptDe: ['sehr erfreut', 'angenehm', 'freut mich sehr'],
     example: ['Mucho gusto, Lukas.', 'Freut mich, Lukas.'],
-    context: 'Beim Kennenlernen. Ebenfalls gebräuchlich: {es|encantado} (Mann) bzw. {es|encantada} (Frau).',
+    context: 'Beim Kennenlernen. Ebenfalls gebräuchlich: {es|encantado} (sagt ein Mann) bzw. {es|encantada} (sagt eine Frau).',
   }),
   vocab(vocabId('saludos', 4), 1, {
     es: 'me llamo', de: 'ich heiße', pos: 'wendung', acceptDe: ['ich heisse'],

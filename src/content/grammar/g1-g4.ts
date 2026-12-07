@@ -32,7 +32,7 @@ export const grammarSer: GrammarArticle = {
     {
       type: 'rule',
       title: 'Das Pronomen lässt du meist weg',
-      text: 'Die Verbform zeigt schon die Person: {es|Soy de Alemania.} Das Pronomen steht nur zur Betonung oder im Gegensatz: {es|Yo soy de Alemania, ¿y tú?}',
+      text: 'Die Verbform zeigt schon die Person: {es|Soy de Alemania.} Das Pronomen steht meist nur zur Betonung oder im Gegensatz: {es|Yo soy de Alemania, ¿y tú?}',
     },
     {
       type: 'examples',
@@ -54,7 +54,7 @@ export const grammarSer: GrammarArticle = {
     },
     {
       type: 'p',
-      text: '{es|ustedes} ist überall die höfliche Mehrzahl („Sie“). Für „ihr“ sagt man in Spanien {es|vosotros}; in Lateinamerika ersetzt {es|ustedes} zusätzlich {es|vosotros}. Beides ist Standardsprache; geres arbeitet zunächst mit dem europäischen Spanisch.',
+      text: '{es|ustedes} ist in der Regel die höfliche Mehrzahl („Sie“). Für „ihr“ sagt man in Spanien meist {es|vosotros}; in Lateinamerika ersetzt {es|ustedes} zusätzlich {es|vosotros}. Beides ist üblich; geres arbeitet zunächst mit dem europäischen Spanisch.',
     },
     {
       type: 'rule',
@@ -206,7 +206,7 @@ export const grammarPlural: GrammarArticle = {
       rows: [
         ['{es|la cama}', '{es|las camas}', 'Vokal + {es|-s}'],
         ['{es|el armario}', '{es|los armarios}', 'Vokal + {es|-s}'],
-        ['{es|la habitación}', '{es|las habitaciones}', 'Konsonant + {es|-es}; der Akzent entfällt'],
+        ['{es|la habitación}', '{es|las habitaciones}', 'Konsonant + {es|-es}; bei {es|-ción} entfällt der Akzent'],
         ['{es|la universidad}', '{es|las universidades}', 'Konsonant + {es|-es}'],
       ],
     },
