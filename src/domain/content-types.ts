@@ -236,6 +236,31 @@ export type Exercise =
 
 // ---------------------------------------------------------------- Lektion & Kurs
 
+/**
+ * Ein Lernschritt einer Lektion: kleine Einheit mit eigenem Zweck, kurzer Zwischenerklärung, den dazugehörigen
+ * Wörtern und Aufgaben. Die Gliederung ändert keine IDs: Übungen, Vokabeln und Grammatikartikel behalten ihre
+ * stabilen IDs; die Teile ordnen sie nur. `Lesson.exerciseIds` bleibt die Arbeitsreihenfolge und ist die
+ * Aneinanderreihung der Übungen aller Teile (der Validator prüft das).
+ */
+export interface LessonPart {
+  /** Stabiler Schlüssel innerhalb der Lektion (kleingeschrieben, mit Bindestrich); Teil der Adresse des Schritts. */
+  key: string;
+  /** Kurzer deutscher Titel ohne Markup, z. B. „ich und du: soy, eres“. */
+  title: string;
+  /** „Wozu?“ – ein Satz, der das Ziel des Schritts nennt (Inline-Markup). */
+  purpose: string;
+  /** Kurze Zwischenerklärung in Portionen (darf leer sein, wenn der Schritt nur übt). */
+  explain: GrammarBlock[];
+  /** Vertiefende Grammatikartikel zu diesem Schritt (Teilmenge von `Lesson.grammarIds`). */
+  grammarIds?: GrammarId[];
+  /** Wörter dieses Schritts (alle Vokabeln der Lektion sind genau einem Teil zugeordnet). */
+  vocabIds: VocabId[];
+  /** Aufgaben dieses Schritts in Arbeitsreihenfolge (mindestens eine). */
+  exerciseIds: ExerciseId[];
+  /** Die letzten `checkCount` Aufgaben sind kurze Verständnisprüfungen (geschlossene Aufgaben, 0–2). */
+  checkCount: number;
+}
+
 export interface Lesson extends Versioned {
   id: LessonId;
   number: number;
@@ -255,6 +280,8 @@ export interface Lesson extends Versioned {
   grammarIds: GrammarId[];
   /** Geordnete Übungen; die letzten sind die Abschlussaufgaben. */
   exerciseIds: ExerciseId[];
+  /** Gliederung in Lernschritte (optional; ohne Gliederung ist die Lektion ein einziger Schritt). */
+  parts?: LessonPart[];
   rights: Rights;
   review: Review;
 }

@@ -1,5 +1,5 @@
 import { checkAnswer } from '../domain/answers.ts';
-import type { AnswerSpec, Course, Exercise, GrammarArticle, Lesson, Review, Rights } from '../domain/content-types.ts';
+import type { AnswerSpec, Course, Exercise, GrammarArticle, GrammarBlock, Lesson, LessonPart, Review, Rights } from '../domain/content-types.ts';
 import { isIdOfKind } from '../domain/ids.ts';
 import { spanishPassages, stripInline } from '../domain/inline.ts';
 import { countWords, wordKeys } from '../domain/words.ts';
@@ -24,6 +24,15 @@ export interface ValidationResult {
 
 export const PLACEHOLDER = /\b(TODO|TBD|FIXME|XXX|lorem|ipsum|platzhalter|noch auszufüllen)\b|\?\?\?|…\s*\.\.\./i;
 const NUMERAL = /^\d+(?:[.,:]\d+)*$/;
+
+/** Zahl der Übungen je Lektion (Gliederung in Lernschritte nimmt die Last aus einer langen Liste). */
+export const MIN_EXERCISES_PER_LESSON = 8;
+export const MAX_EXERCISES_PER_LESSON = 14;
+/** Lernschritte je Lektion und Mini-Checks je Schritt. */
+export const MIN_PARTS = 2;
+export const MAX_PARTS = 6;
+export const MAX_CHECKS_PER_PART = 2;
+export const PART_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Zielbereich der Textlängen (spanische Wörter) je Lektionsnummer – „ungefähr“, siehe docs/CONTENT_GUIDE.md §2. */
 export const TEXT_WORD_RANGES: Record<number, [number, number]> = {
@@ -99,7 +108,9 @@ export function validateCourse(course: Course, index: CourseIndex = buildIndex(c
     if (!text) err(`${where}: Text ${l.textId} fehlt`);
     else if (text.lessonId !== l.id) err(`${where}: Text ${text.id} verweist auf Lektion ${text.lessonId}`);
     if (l.goals.length < 2 || l.goals.length > 3) err(`${where}: 2–3 Lernziele erwartet, ${l.goals.length} vorhanden`);
-    if (l.exerciseIds.length < 8 || l.exerciseIds.length > 12) err(`${where}: 8–12 Übungen erwartet, ${l.exerciseIds.length} vorhanden`);
+    if (l.exerciseIds.length < MIN_EXERCISES_PER_LESSON || l.exerciseIds.length > MAX_EXERCISES_PER_LESSON) {
+      err(`${where}: ${MIN_EXERCISES_PER_LESSON}–${MAX_EXERCISES_PER_LESSON} Übungen erwartet, ${l.exerciseIds.length} vorhanden`);
+    }
     for (const id of l.vocabIds) {
       const v = index.vocabById.get(id);
       if (!v) err(`${where}: Vokabel ${id} fehlt`);
@@ -123,8 +134,13 @@ export function validateCourse(course: Course, index: CourseIndex = buildIndex(c
     if (!types.has('write')) err(`${where}: mindestens eine Schreibaufgabe erwartet`);
     if (!types.has('speak')) err(`${where}: mindestens eine Sprechaufgabe erwartet`);
     if (types.size < 4) err(`${where}: zu wenig verschiedene Aufgabentypen (${[...types].join(', ')})`);
+    // Abschlussaufgaben: Schreiben und Sprechen stehen am Ende der Arbeitsreihenfolge.
+    const lastTwo = l.exerciseIds.slice(-2).map((id) => index.exerciseById.get(id)?.type).sort().join('+');
+    if (lastTwo !== 'speak+write') err(`${where}: die letzten beiden Aufgaben müssen die Schreib- und die Sprechaufgabe sein (gefunden: ${lastTwo})`);
+    checkParts(l, index, err);
     checkProvenance(where, l.rights, l.review, err);
   }
+  checkRevisions(course, err);
   for (const v of course.vocab) if (!vocabOwner.has(v.id)) err(`Vokabel ${v.id} gehört zu keiner Lektion`);
   for (const e of course.exercises) if (!exerciseOwner.has(e.id)) err(`Übung ${e.id} gehört zu keiner Lektion`);
 
@@ -207,6 +223,63 @@ export function validateCourse(course: Course, index: CourseIndex = buildIndex(c
     warnings,
     stats: { vocab: course.vocab.length, grammar: course.grammar.length, exercises: course.exercises.length, perLesson },
   };
+}
+
+/** Gliederung einer Lektion in Lernschritte: Teile ordnen vorhandene IDs, erfinden keine und lassen keine aus. */
+function checkParts(l: Lesson, index: CourseIndex, err: (m: string) => void): void {
+  if (!l.parts) return;
+  const where = `Lektion ${l.id} Gliederung`;
+  const parts: readonly LessonPart[] = l.parts;
+  if (parts.length < MIN_PARTS || parts.length > MAX_PARTS) err(`${where}: ${MIN_PARTS}–${MAX_PARTS} Lernschritte erwartet, ${parts.length} vorhanden`);
+
+  const keys = parts.map((p) => p.key);
+  for (const k of keys) if (!PART_KEY.test(k)) err(`${where}: ungültiger Schlüssel «${k}»`);
+  for (const k of new Set(keys.filter((k, i) => keys.indexOf(k) !== i))) err(`${where}: Schlüssel «${k}» doppelt`);
+
+  // Aufgaben: genau die Lektionsübungen, in genau der Arbeitsreihenfolge.
+  const flat = parts.flatMap((p) => p.exerciseIds);
+  if (flat.join('|') !== l.exerciseIds.join('|')) {
+    err(`${where}: die Aufgaben der Schritte (${flat.length}) sind nicht genau die Lektionsaufgaben (${l.exerciseIds.length}) in derselben Reihenfolge`);
+  }
+  // Vokabeln: jede genau einem Schritt zugeordnet.
+  const vocabFlat = parts.flatMap((p) => p.vocabIds);
+  const vocabDup = vocabFlat.filter((id, i) => vocabFlat.indexOf(id) !== i);
+  if (vocabDup.length) err(`${where}: Vokabeln mehreren Schritten zugeordnet: ${[...new Set(vocabDup)].join(', ')}`);
+  const lessonVocab = new Set(l.vocabIds);
+  const extra = vocabFlat.filter((id) => !lessonVocab.has(id));
+  if (extra.length) err(`${where}: Vokabeln, die nicht zur Lektion gehören: ${[...new Set(extra)].join(', ')}`);
+  const missing = l.vocabIds.filter((id) => !vocabFlat.includes(id));
+  if (missing.length) err(`${where}: Vokabeln ohne Schritt: ${missing.join(', ')}`);
+
+  for (const p of parts) {
+    const at = `${where} «${p.key}»`;
+    if (!p.title.trim() || /[{}*]/.test(p.title)) err(`${at}: Titel fehlt oder enthält Markup`);
+    if (!p.purpose.trim()) err(`${at}: „Wozu?“ fehlt`);
+    if (p.exerciseIds.length === 0) err(`${at}: mindestens eine Aufgabe erwartet`);
+    if (!Number.isInteger(p.checkCount) || p.checkCount < 0 || p.checkCount > MAX_CHECKS_PER_PART || p.checkCount > p.exerciseIds.length) {
+      err(`${at}: checkCount ${p.checkCount} ungültig (0–${MAX_CHECKS_PER_PART}, höchstens die Zahl der Aufgaben)`);
+    } else {
+      for (const id of p.exerciseIds.slice(p.exerciseIds.length - p.checkCount)) {
+        const t = index.exerciseById.get(id)?.type;
+        if (t === 'write' || t === 'speak') err(`${at}: Mini-Check ${id} ist eine offene Aufgabe (${t})`);
+      }
+    }
+    for (const id of p.grammarIds ?? []) if (!l.grammarIds.includes(id)) err(`${at}: Artikel ${id} gehört nicht zur Lektion`);
+    if (p.explain.length === 0 && p.exerciseIds.length === p.checkCount) err(`${at}: weder Erklärung noch Übung`);
+  }
+}
+
+/** `resetsProgressSince` darf nie über der eigenen Fassung liegen (sonst wäre der Stand dauerhaft „veraltet“). */
+function checkRevisions(course: Course, err: (m: string) => void): void {
+  const all: { id: string; revision: number; resetsProgressSince?: number }[] = [
+    ...course.lessons, ...course.texts, ...course.vocab, ...course.grammar, ...course.exercises,
+  ];
+  for (const item of all) {
+    if (!Number.isInteger(item.revision) || item.revision < 1) err(`${item.id}: ungültige Fassung ${item.revision}`);
+    if (item.resetsProgressSince !== undefined && (!Number.isInteger(item.resetsProgressSince) || item.resetsProgressSince < 2 || item.resetsProgressSince > item.revision)) {
+      err(`${item.id}: resetsProgressSince ${item.resetsProgressSince} muss zwischen 2 und der Fassung ${item.revision} liegen`);
+    }
+  }
 }
 
 function checkProvenance(where: string, rights: Rights, review: Review, err: (m: string) => void): void {
@@ -376,12 +449,39 @@ function checkLexicalProgression(course: Course, err: (m: string) => void): void
         break;
     }
   }
+  /** Gemeinsamer Prüfer für Erklärblöcke (Grammatikartikel und Zwischenerklärungen der Lernschritte). */
+  const checkBlocks = (n: number, at: string, blocks: readonly GrammarBlock[]) => {
+    blocks.forEach((b, i) => {
+      const where = `${at} Block ${i + 1}`;
+      switch (b.type) {
+        case 'examples':
+        case 'contrast':
+          b.items.forEach((it) => check(n, where, it.es));
+          check(n, `${where} Titel`, passages(b.title ?? ''));
+          break;
+        case 'p':
+        case 'warn':
+          check(n, where, passages(b.text));
+          break;
+        case 'rule':
+          check(n, where, passages(b.text));
+          check(n, `${where} Titel`, passages(b.title));
+          break;
+        case 'table':
+          b.head.forEach((cell) => check(n, `${where} Kopf`, passages(cell)));
+          b.rows.forEach((row) => row.forEach((cell) => check(n, `${where} Zelle`, passages(cell))));
+          break;
+      }
+    });
+  };
   for (const g of course.grammar) {
     const n = Math.max(...g.lessonIds.map((id) => lessonNumber(course, id)));
-    g.blocks.forEach((b, i) => {
-      const at = `Grammatik ${g.id} Block ${i + 1}`;
-      if (b.type === 'examples' || b.type === 'contrast') b.items.forEach((it) => check(n, at, it.es));
-      if (b.type === 'p' || b.type === 'rule' || b.type === 'warn') check(n, at, passages(b.text));
+    checkBlocks(n, `Grammatik ${g.id}`, g.blocks);
+  }
+  for (const l of course.lessons) {
+    l.parts?.forEach((p) => {
+      checkBlocks(l.number, `Lektion ${l.id} Schritt «${p.key}»`, p.explain);
+      check(l.number, `Lektion ${l.id} Schritt «${p.key}» Wozu`, passages(p.purpose));
     });
   }
 }

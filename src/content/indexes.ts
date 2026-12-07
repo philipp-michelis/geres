@@ -2,6 +2,13 @@ import type { ContentIndex } from '../domain/backup.ts';
 import type { Course, Exercise, GrammarArticle, Lesson, TextDoc, VocabEntry } from '../domain/content-types.ts';
 import type { ExerciseType } from '../domain/content-types.ts';
 
+export interface PartRef {
+  lessonId: string;
+  key: string;
+  /** 0-basiert innerhalb der Lektion. */
+  index: number;
+}
+
 /** Nachschlagetabellen über den Kurs. Rein, ohne DOM. */
 export interface CourseIndex {
   course: Course;
@@ -17,6 +24,9 @@ export interface CourseIndex {
   /** Lektionen, in denen eine Vokabel/ein Artikel/eine Übung vorkommt. */
   lessonsOfGrammar: ReadonlyMap<string, readonly string[]>;
   grammarOfExercise: ReadonlyMap<string, readonly string[]>;
+  /** Lernschritt (Lektion, Schlüssel, Position), zu dem eine Übung bzw. Vokabel gehört. Fehlt ohne Gliederung. */
+  partOfExercise: ReadonlyMap<string, PartRef>;
+  partOfVocab: ReadonlyMap<string, PartRef>;
   contentIndex: ContentIndex;
 }
 
@@ -55,6 +65,17 @@ export function buildIndex(course: Course): CourseIndex {
     for (const id of g.exerciseIds) push(grammarOfExercise, id, g.id);
   }
 
+  // Gliederung: robust gegenüber fehlerhaften Kursen (die Validierung meldet Mehrfachzuordnungen, der Index bleibt benutzbar).
+  const partOfExercise = new Map<string, PartRef>();
+  const partOfVocab = new Map<string, PartRef>();
+  for (const l of course.lessons) {
+    (l.parts ?? []).forEach((p, index) => {
+      const ref: PartRef = { lessonId: l.id, key: p.key, index };
+      for (const id of p.exerciseIds) if (!partOfExercise.has(id)) partOfExercise.set(id, ref);
+      for (const id of p.vocabIds) if (!partOfVocab.has(id)) partOfVocab.set(id, ref);
+    });
+  }
+
   const exerciseTypes = new Map<string, ExerciseType>(course.exercises.map((e) => [e.id, e.type]));
   return {
     course,
@@ -67,6 +88,8 @@ export function buildIndex(course: Course): CourseIndex {
     exercisesByText,
     lessonsOfGrammar,
     grammarOfExercise,
+    partOfExercise,
+    partOfVocab,
     contentIndex: {
       lessonIds: new Set(lessonById.keys()),
       vocabIds: new Set(vocabById.keys()),

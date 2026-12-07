@@ -51,6 +51,10 @@ export const course: Course = {
       reason: 'Wörter, die ausschließlich im Grammatikartikel erklärt werden (Varietätenhinweis bzw. Genus-Ausnahme), nicht aktiv geübt.',
     },
     {
+      tokens: ['lunes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
+      reason: 'Wochentage stehen nur in der Übersichtstabelle von geres-grammar-zahlen-uhrzeit (zur Orientierung, ohne Übung); als Wörter kommen im Kurs nur martes und sábado vor. Aktive Vokabeln folgen im A1-Ausbau.',
+    },
+    {
       tokens: ['tu', 'si', 'mi', 'que', 'esta', 'el', 'bueno'],
       reason: 'Kontrastwörter in Akzentwarnungen (tu, si, mi, que, esta, el) und ein Variantenhinweis (bueno); sie werden genannt, nicht aktiv geübt.',
     },
