@@ -57,7 +57,8 @@ Details und Status jedes Befunds: [S02-Prüfprotokoll](../reviews/S02-content-re
 | `npm run e2e` | **Chromium 158**; Projekte `desktop` (Viewports 320–1920 px **eingestellt**) und `mobile` (Pixel-7-**Emulation**) | **54 bestanden** |
 | `npm run e2e:engines` | **Firefox 155**, **WebKit 26.6**, WebKit mit **iPhone-14-Emulation** | **108 bestanden** |
 | `npm run build:preview` | Einzeldatei-Vorschau, per `file://` in Chromium geöffnet (Startseite und Aufgabenseite, Konsole ohne Fehler/Warnungen) | bestanden; **nicht** auf einem echten Gerät geöffnet |
-| GitHub Actions, erster Lauf auf der PR (Commit `3fbde32`) | `check` ✓, `testkandidat` ✓, `e2e` ✗ (1 Test), `e2e-engines` ✗ (3 Tests) | Fehler gefunden und behoben (siehe unten); Lauf nach den Korrekturen: siehe PR |
+| GitHub Actions, erster Lauf auf der PR (Commit `3fbde32`) | `check` ✓, `testkandidat` ✓, `e2e` ✗ (1 Test), `e2e-engines` ✗ (3 Tests) | Fehler gefunden und behoben (siehe unten) |
+| GitHub Actions, zweiter Lauf (Commit `56c315b`) | `check` ✓ (264 Tests), `e2e` ✓ (54), `e2e-engines` ✓ (108), `testkandidat` ✓ | auf den GitHub-Runnern bestanden – deckungsgleich mit dem lokalen Lauf |
 
 **Was die Läufe aufgedeckt haben (nicht verschwiegen):**
 
