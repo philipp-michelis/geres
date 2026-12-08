@@ -17,6 +17,7 @@
     "test": "vitest run",
     "validate:content": "vitest run src/content",
     "e2e": "playwright test",
+    "e2e:engines": "playwright test --config=playwright.engines.config.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {

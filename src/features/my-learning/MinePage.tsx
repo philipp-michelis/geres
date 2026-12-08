@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { exerciseStatus, summarizeProgress } from '../../domain/progress.ts';
-import { dueCards, remainingCount } from '../../domain/srs.ts';
+import { remainingCount } from '../../domain/srs.ts';
+import { countByPhase } from '../../domain/vocab-stats.ts';
 import { startOfLocalDay, DAY } from '../../domain/time.ts';
 import { countWords } from '../../domain/words.ts';
 import { useAppState, useCourse } from '../../app/StoreContext.tsx';
@@ -9,6 +10,7 @@ import { systemClock } from '../../platform/clock.ts';
 import { PageHeader } from '../../ui/PageHeader.tsx';
 import { StatusChips } from '../../ui/StatusChips.tsx';
 import { useExerciseMeta, useNow } from '../shared.ts';
+import { ScrollRegion } from '../../ui/ScrollRegion.tsx';
 import { BackupPanel } from './BackupPanel.tsx';
 import { SettingsPanel } from './SettingsPanel.tsx';
 
@@ -35,7 +37,7 @@ function Overview() {
   const allIds = index.course.exercises.map((e) => e.id);
   const metas = useExerciseMeta(allIds);
   const total = summarizeProgress(metas, records);
-  const due = dueCards(known.cards, { now, tzOffsetMin: systemClock().tzOffsetMin });
+  const counts = countByPhase(known.cards, { now, tzOffsetMin: systemClock().tzOffsetMin });
   return (
     <div className="panel">
       <h2>Überblick</h2>
@@ -46,7 +48,7 @@ function Overview() {
         Insgesamt: {total.worked} von {total.total} Aufgaben bearbeitet · {total.autoCorrect} automatisch richtig · {total.withHelp} mit Hilfe gelöst · {total.selfAssessed} selbst eingeschätzt
         {total.outdated ? ` · ${total.outdated} Aufgaben wurden überarbeitet` : ''}
       </p>
-      <div className="table-wrap">
+      <ScrollRegion label="Stand je Lektion">
         <table>
           <caption className="sr-only">Stand je Lektion</caption>
           <thead>
@@ -76,9 +78,9 @@ function Overview() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <p>
-        Wortschatz: {new Set(known.cards.map((c) => c.vocabId)).size} Wörter in der Wiederholung · {due.length} Karten fällig.{' '}
+        Wortschatz: {new Set(known.cards.map((c) => c.vocabId)).size} Wörter in der Wiederholung · {counts.new} Karten neu, {counts.due} fällig.{' '}
         <a href={link.vocab()}>Zum Vokabeltrainer</a>
       </p>
       {unmapped.total > 0 ? (
@@ -94,7 +96,7 @@ function Reviews() {
   const { known } = useAppState();
   const now = useNow();
   const tz = systemClock().tzOffsetMin;
-  const due = dueCards(known.cards, { now, tzOffsetMin: tz });
+  const counts = countByPhase(known.cards, { now, tzOffsetMin: tz });
   const active = known.reviewSessions.find((s) => s.status === 'active');
   const sessions = [...known.reviewSessions].sort((a, b) => b.startedAt - a.startedAt);
   const today = startOfLocalDay(now, tz);
@@ -106,7 +108,7 @@ function Reviews() {
     <div className="panel">
       <h2>Wiederholungen</h2>
       <p>
-        <strong data-testid="mine-due">{due.length}</strong> Karten sind jetzt fällig, {known.cards.length} Karten insgesamt in der Wiederholung.
+        <strong data-testid="mine-due">{counts.due}</strong> Karten sind jetzt fällig, <strong data-testid="mine-new">{counts.new}</strong> sind neu (noch nie geübt), {counts.today} wurden heute bearbeitet; {known.cards.length} Karten insgesamt in der Wiederholung.
       </p>
       {active ? (
         <div className="card">

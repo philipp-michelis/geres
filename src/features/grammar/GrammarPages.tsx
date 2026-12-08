@@ -83,7 +83,7 @@ export function ArticlePage({ grammarId }: { grammarId: string }) {
       </div>
       <section aria-labelledby="art-lessons">
         <h2 id="art-lessons">In diesen Lektionen</h2>
-        <ul>
+        <ul className="link-list">
           {g.lessonIds.map((id) => {
             const l = index.lessonById.get(id);
             return l ? <li key={id}><a href={link.lesson(id)}>Lektion {l.number}: {l.title}</a></li> : null;

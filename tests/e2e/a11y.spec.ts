@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { exerciseHash, go, openApp } from './helpers.ts';
+import { answerFor, check, exerciseHash, go, openApp } from './helpers.ts';
 
 const PAGES: [string, string][] = [
   ['Kursübersicht', '#/lernen'],
   ['Lektion Ziele', '#/lernen/geres-a1-l01'],
+  ['Lernschritt', '#/lernen/geres-a1-l01/schritt/ich-du-er'],
+  ['Lernschritt mit Aufgaben-Check', '#/lernen/geres-a1-l03/schritt/zahlen'],
   ['Lektion Text', '#/lernen/geres-a1-l02/text'],
   ['Lektion Wörter', '#/lernen/geres-a1-l03/woerter'],
   ['Aufgabenliste', '#/lernen/geres-a1-l01/aufgaben'],
@@ -37,6 +39,47 @@ test('automatische Barrierefreiheitsprüfung (axe, WCAG 2.1 A/AA) auf allen Haup
       problems.push(`${name} [${hash}]: ${v.id} (${v.impact}) – ${v.help} – ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
     }
   }
+  expect(problems).toEqual([]);
+});
+
+test('axe auch mit Lernstand: Vokabeln mit Karten, Textleser mit offenem Glossar, laufende Wiederholung, Ergebnis', async ({ page }) => {
+  await openApp(page, '#/vokabeln');
+  const problems: string[] = [];
+  const scan = async (name: string) => {
+    const results = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    for (const v of results.violations) problems.push(`${name}: ${v.id} (${v.impact}) – ${v.help} – ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+  };
+
+  await page.getByLabel('Lektion').selectOption('geres-a1-l01');
+  await page.getByRole('button', { name: /Alle sichtbaren auswählen/ }).click();
+  await page.getByRole('button', { name: /Auswahl zur Wiederholung hinzufügen/ }).click();
+  await expect(page.getByText(/Gespeichert: \d+ Karten/)).toBeVisible();
+  await scan('Vokabeln mit Karten');
+
+  await go(page, '#/lernen/geres-a1-l01/text');
+  await page.getByRole('button', { name: 'llamo', exact: true }).first().click();
+  await expect(page.getByRole('region', { name: 'Glossar' })).toHaveAttribute('data-open', 'true');
+  await scan('Textleser mit Glossar');
+
+  await go(page, '#/vokabeln');
+  await page.getByRole('button', { name: /Fällige Wiederholung starten/ }).click();
+  await expect(page.getByTestId('review-prompt')).toBeVisible();
+  await scan('Wiederholung: Frage');
+  const prompt = (await page.getByTestId('review-prompt').textContent()) ?? '';
+  await page.getByLabel(/Deine Antwort/).fill(answerFor(prompt));
+  await check(page);
+  await expect(page.locator('[data-suggested="true"]')).toBeVisible();
+  await scan('Wiederholung: Rückmeldung');
+  await page.getByRole('button', { name: /Gewusst/ }).click();
+  await page.getByRole('button', { name: 'Weiß ich nicht' }).click();
+  await page.getByRole('button', { name: /Erneut/ }).click();
+  await page.getByRole('button', { name: 'Wiederholung beenden' }).click();
+  await page.getByRole('button', { name: 'Ja, beenden' }).click();
+  await expect(page.getByTestId('retry-list')).toBeVisible();
+  await scan('Wiederholung: Ergebnis');
+
+  await go(page, '#/mein-lernen/wiederholungen');
+  await scan('Wiederholungen mit Verlauf');
   expect(problems).toEqual([]);
 });
 

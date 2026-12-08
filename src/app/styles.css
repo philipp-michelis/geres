@@ -189,8 +189,11 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
 .only-small { display: none; }
 .status-inline { font-size: 0.85rem; }
 .vocab-details summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; }
+/* Firefox scrollt Fokus in Tabellen mit Scroll-Container nicht immer vollständig ins Bild – etwas Rand hilft */
+.table-wrap :is(summary, a, input) { scroll-margin-block: 1.5rem; }
 /* Alleinstehende Links (Titel in Karten, Rückwege, Verweislisten) haben Touch-Zielgröße; Links im Fließtext bleiben Text */
-.card h2 a, .card h3 a, .card h4 a, .breadcrumb a, .page-header a, .link-row a, .exercise header .note a, .vocab-table td a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.card h2 a, .card h3 a, .card h4 a, .breadcrumb a, .page-header a, .link-row a, .link-list a, .task-card .note a, .exercise header .note a, .table-wrap a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.link-list { list-style: none; padding: 0; margin: 0 0 0.8rem; }
 .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0 0 0.4rem; }
 .vocab-example { margin-top: 0.4rem; }
 .grammar-table th, .grammar-table td { font-size: 0.98rem; }

@@ -263,7 +263,7 @@ export function TextReader({ text }: { text: TextDoc }) {
 
           <section aria-labelledby={`tasks-${text.id}`}>
             <h3 id={`tasks-${text.id}`}>Passende Aufgaben</h3>
-            <ul>
+            <ul className="link-list">
               {exercises.map((id) => {
                 const ex = index.exerciseById.get(id);
                 return ex ? (

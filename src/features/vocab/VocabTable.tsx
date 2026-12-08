@@ -5,6 +5,7 @@ import type { VocabEntry } from '../../domain/content-types.ts';
 import { useCourse } from '../../app/StoreContext.tsx';
 import { link } from '../../app/router.ts';
 import { Inline } from '../../ui/Inline.tsx';
+import { ScrollRegion } from '../../ui/ScrollRegion.tsx';
 
 const POS_LABEL: Record<string, string> = {
   nomen: 'Nomen', verb: 'Verb', adjektiv: 'Adjektiv', adverb: 'Adverb', praeposition: 'Präposition', pronomen: 'Pronomen',
@@ -68,7 +69,7 @@ export function VocabTable({
 }) {
   const index = useCourse();
   return (
-    <div className="table-wrap">
+    <ScrollRegion label={caption}>
       <table className="vocab-table">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -126,6 +127,6 @@ export function VocabTable({
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

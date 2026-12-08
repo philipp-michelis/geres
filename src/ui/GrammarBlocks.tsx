@@ -1,3 +1,4 @@
+import { ScrollRegion } from './ScrollRegion.tsx';
 import type { GrammarBlock } from '../domain/content-types.ts';
 import { Inline } from './Inline.tsx';
 
@@ -33,7 +34,7 @@ export function Block({ block }: { block: GrammarBlock }) {
       );
     case 'table':
       return (
-        <div className="table-wrap">
+        <ScrollRegion label={block.caption ?? 'Tabelle'}>
           <table className="grammar-table">
             {block.caption ? <caption>{block.caption}</caption> : null}
             <thead>
@@ -51,7 +52,7 @@ export function Block({ block }: { block: GrammarBlock }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       );
   }
 }
