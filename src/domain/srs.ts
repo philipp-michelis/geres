@@ -146,6 +146,10 @@ export function gradeOptions(verdict: Verdict | 'skipped'): GradeOptions {
 
 /** Eine Karte kommt pro Sitzung höchstens so oft wieder („erneut“), damit Sitzungen enden. */
 export const MAX_REPEATS_PER_CARD = 3;
+/** Obergrenzen einer Sitzung; die Warteschlange bleibt damit sicher unter dem Schema-Limit (1000). */
+export const MAX_SESSION_CARDS = 200;
+export const MAX_QUEUE_LENGTH = 1000;
+export const MAX_LABEL_CHARS = 120;
 
 export function startSession(args: {
   id: string;
@@ -154,13 +158,15 @@ export function startSession(args: {
   cardIds: readonly string[];
   t: TimeContext;
 }): ReviewSession {
+  // Doppelte Karten würden dieselbe Karte zweimal fragen; die Obergrenze hält Sitzung und Export gültig.
+  const queue = [...new Set(args.cardIds)].slice(0, MAX_SESSION_CARDS);
   return {
     id: args.id,
     mode: args.mode,
-    label: args.label,
+    label: args.label.slice(0, MAX_LABEL_CHARS),
     status: 'active',
     startedAt: args.t.now,
-    queue: [...args.cardIds],
+    queue,
     index: 0,
     answered: 0,
   };
@@ -196,7 +202,7 @@ export function applyReview(args: {
   const queue = [...session.queue];
   if (grade === 'again') {
     const asked = queue.filter((id) => id === card.cardId).length;
-    if (asked <= MAX_REPEATS_PER_CARD) queue.push(card.cardId);
+    if (asked <= MAX_REPEATS_PER_CARD && queue.length < MAX_QUEUE_LENGTH) queue.push(card.cardId);
   }
   const index = session.index + 1;
   const finished = index >= queue.length;

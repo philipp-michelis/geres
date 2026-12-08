@@ -106,7 +106,7 @@ export const grammarPraesens: GrammarArticle = {
     {
       type: 'rule',
       title: 'Das Pronomen fällt weg',
-      text: 'Die Endung zeigt die Person, deshalb sagst du {es|Estudio español.} statt {es|Yo estudio español.} Das Pronomen steht nur zur Betonung oder im Gegensatz: {es|Yo estudio por la mañana, pero tú trabajas.}',
+      text: 'Die Endung zeigt die Person, deshalb sagst du {es|Estudio español.} statt {es|Yo estudio español.} Das Pronomen steht meist nur zur Betonung oder im Gegensatz: {es|Yo estudio por la mañana, pero tú trabajas.}',
     },
     {
       type: 'examples',
@@ -120,7 +120,7 @@ export const grammarPraesens: GrammarArticle = {
     {
       type: 'rule',
       title: 'Vorschläge mit der Wir-Form',
-      text: 'In Fragen schlägt die Wir-Form etwas vor: {es|¿Quedamos a las ocho?} heißt „Treffen wir uns um acht?“. Als Aussage heißt {es|Quedamos a las ocho.} „Wir treffen uns um acht“ (abgemacht). Die Verneinung steht direkt vor der Verbform: {es|Hoy no trabajo.}',
+      text: 'In Fragen kann die Wir-Form etwas vorschlagen: {es|¿Quedamos a las ocho?} heißt „Treffen wir uns um acht?“. Als Aussage heißt {es|Quedamos a las ocho.} „Wir treffen uns um acht“ (abgemacht). Die Verneinung steht direkt vor der Verbform: {es|Hoy no trabajo.}',
     },
     {
       type: 'warn',
@@ -136,7 +136,7 @@ export const grammarZahlen: GrammarArticle = {
   summary: 'Zahlen von 1 bis 12, die Uhrzeit mit {es|es la una / son las …} und häufige Zeitangaben.',
   level: 'A1',
   lessonIds: [lessonId(3)],
-  exerciseIds: [exId(3, 6), exId(3, 7), exId(3, 8), exId(3, 9)],
+  exerciseIds: [exId(3, 6), exId(3, 7), exId(3, 8), exId(3, 9), exId(3, 14)],
   rights: RIGHTS,
   review: review(),
   blocks: [
@@ -170,7 +170,7 @@ export const grammarZahlen: GrammarArticle = {
       type: 'contrast',
       title: 'Halb: Deutsch und Spanisch',
       items: [
-        { es: 'Son las tres y media.', de: '3:30 = „halb vier“', note: 'Spanisch: drei Uhr und halb' },
+        { es: 'Son las tres y media.', de: '3:30 = „halb vier“', note: 'Spanisch: drei Uhr und eine halbe Stunde (3 + 30 Minuten)' },
         { es: 'Son las doce y media.', de: '12:30 = „halb eins“', note: 'nicht „halb zwölf“' },
       ],
     },
@@ -188,7 +188,7 @@ export const grammarZahlen: GrammarArticle = {
     {
       type: 'rule',
       title: 'Tag und Tageszeit',
-      text: 'Wochentage sind männlich und werden klein geschrieben: {es|el martes} = „am Dienstag“. Tageszeiten: {es|por la mañana} (morgens), {es|por la tarde} (nachmittags bis in den frühen Abend). {es|Hoy} heißt „heute“. Mit einer Uhrzeit gehört im Alltag meist die Tageszeit dazu ({es|de la mañana}, {es|de la tarde}); das üben wir später. {es|por la tarde} gilt ohne Uhrzeit.',
+      text: 'Wochentage sind männlich und werden klein geschrieben: {es|el martes} = „am Dienstag“. Tageszeiten: {es|por la mañana} (morgens), {es|por la tarde} (nachmittags bis in den frühen Abend). {es|Hoy} heißt „heute“. Wenn aus dem Zusammenhang nicht klar ist, ob es morgens oder abends gemeint ist, ergänzt man bei einer Uhrzeit die Tageszeit ({es|de la mañana}, {es|de la tarde}); das üben wir später. {es|por la tarde} gilt ohne Uhrzeit.',
     },
     {
       type: 'warn',

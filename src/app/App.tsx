@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CourseOverview, LessonView } from '../features/learn/LearnPages.tsx';
+import { CourseOverview, LessonView, StepView } from '../features/learn/LearnPages.tsx';
 import { ArticlePage, GrammarPage } from '../features/grammar/GrammarPages.tsx';
 import { MinePage } from '../features/my-learning/MinePage.tsx';
 import { TextPage, TextsPage } from '../features/texts/TextsPages.tsx';
@@ -8,7 +8,8 @@ import { VocabPage } from '../features/vocab/VocabPage.tsx';
 import { FocusLink } from '../ui/FocusLink.tsx';
 import { PageHeader } from '../ui/PageHeader.tsx';
 import { areaOf, link, type AreaKey, type Route } from './router.ts';
-import { useAppState, useStore } from './StoreContext.tsx';
+import { useAppState, useCourse, useStore } from './StoreContext.tsx';
+import { pageTitle } from './page-title.ts';
 import { applyUpdate } from './updates.ts';
 import { IS_PREVIEW } from './version.ts';
 import { useHash, useRoute } from './useRoute.ts';
@@ -98,6 +99,8 @@ function Screen({ route }: { route: Route }) {
       return <CourseOverview />;
     case 'lesson':
       return <LessonView key={route.lessonId} lessonId={route.lessonId} section={route.section} exerciseId={route.exerciseId} />;
+    case 'step':
+      return <StepView key={`${route.lessonId}/${route.stepKey}`} lessonId={route.lessonId} stepKey={route.stepKey} />;
     case 'texts':
       return <TextsPage />;
     case 'text':
@@ -121,9 +124,15 @@ export function App() {
   const route = useRoute();
   const hash = useHash();
   const { phase, offline } = useAppState();
+  const index = useCourse();
   const area = areaOf(route);
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
+
+  // Ein sprechender Tab-Titel je Seite (Verlauf, Screenreader).
+  useEffect(() => {
+    document.title = pageTitle(route, index);
+  }, [route, index]);
 
   // Beim Seitenwechsel: nach oben und Fokus auf den Hauptbereich (Tastatur und Screenreader).
   useEffect(() => {

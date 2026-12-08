@@ -1,5 +1,5 @@
-import type { Lesson, TextDoc } from '../../domain/content-types.ts';
-import { GRAMMAR, RIGHTS, choice, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
+import type { Lesson, LessonPart, TextDoc } from '../../domain/content-types.ts';
+import { GRAMMAR, RIGHTS, choice, exId, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
 import { vocabL03 } from '../vocab/l03.ts';
 
 const L = 3;
@@ -49,7 +49,7 @@ const exercises = [
     grammarIds: [GRAMMAR.zahlen],
     prompt: 'Wann und wo treffen sich Elena und Lukas am Ende?',
     hints: ['Lies die letzten beiden Nachrichten.'],
-    explanation: 'Elena schlägt {es|a las seis} vor, Lukas lehnt ab und schlägt {es|a las ocho} vor. Am Ende steht {es|A las ocho en la universidad.} Die Uhrzeit folgt immer nach {es|a las}.',
+    explanation: 'Elena schlägt {es|a las seis} vor, Lukas lehnt ab und schlägt {es|a las ocho} vor. Am Ende steht {es|A las ocho en la universidad.} Nach {es|a las} folgt die Uhrzeit (bei eins: {es|a la una}).',
     options: [
       opt('a', 'Um sechs Uhr in der Universität', 'Um sechs arbeitet Lukas – dieser Vorschlag wird abgelehnt.'),
       opt('b', 'Um acht Uhr in der Universität', 'Richtig: {es|A las ocho en la universidad.}', true),
@@ -66,7 +66,7 @@ const exercises = [
     explanation: 'Lukas schreibt {es|No, a las seis trabajo.} Das erste {es|No} heißt „nein“, danach nennt er den Grund: {es|a las seis trabajo} („um sechs arbeite ich“).',
     options: [
       opt('a', 'Lukas arbeitet um sechs.', 'Richtig: {es|a las seis trabajo}.', true),
-      opt('b', 'Elena lernt um sechs.', 'Davon steht nichts im Text; Elena sagt nur, dass sie um acht nicht lernt.'),
+      opt('b', 'Elena lernt um sechs.', 'Davon steht nichts im Text: Elena sagt nur, dass sie morgens lernt und nachmittags nicht arbeitet.'),
       opt('c', 'Lukas spricht mit Ana.', 'Mit Ana spricht er laut Plan erst um Viertel nach sieben.'),
       opt('d', 'Es ist schon zu spät.', 'Sechs Uhr ist nur ein Vorschlag, keine aktuelle Uhrzeit.'),
     ],
@@ -79,7 +79,7 @@ const exercises = [
     prompt: 'Setze die passende Form des Verbs in Klammern ein.',
     template: 'Yo [[1]] español (estudiar). Tú [[2]] en la universidad (trabajar). Ana [[3]] alemán (hablar).',
     hints: ['Endungen bei {es|-ar}: {es|-o, -as, -a, -amos, -áis, -an}.'],
-    explanation: 'Stamm + Endung: {es|estudi-o}, {es|trabaj-as}, {es|habl-a}. Das Pronomen ({es|yo}, {es|tú}) steht nur zur Betonung; die Endung zeigt die Person.',
+    explanation: 'Stamm + Endung: {es|estudi-o}, {es|trabaj-as}, {es|habl-a}. Das Pronomen ({es|yo}, {es|tú}) steht meist nur zur Betonung; die Endung zeigt die Person.',
     gaps: [
       { id: '1', answer: { accepted: ['estudio'] } },
       { id: '2', answer: { accepted: ['trabajas'] } },
@@ -92,7 +92,7 @@ const exercises = [
     grammarIds: [GRAMMAR.praesens],
     vocabIds: [vocabId('verbos', 7), vocabId('verbos', 9), vocabId('verbos', 10)],
     prompt: 'Setze die passende Form des Verbs in Klammern ein.',
-    template: 'Nosotros [[1]] a las doce (comer). Ana y Elena [[2]] en Valencia (vivir). Yo [[3]] en español (escribir).',
+    template: 'Nosotros [[1]] en la universidad (comer). Ana y Elena [[2]] en Valencia (vivir). Yo [[3]] en español (escribir).',
     hints: ['{es|-er}: {es|-o, -es, -e, -emos, -éis, -en}; {es|-ir}: {es|-o, -es, -e, -imos, -ís, -en}.'],
     explanation: '{es|nosotros} + {es|comer} → {es|comemos}; {es|ellas} + {es|vivir} → {es|viven}; {es|yo} + {es|escribir} → {es|escribo}. Bei {es|-er} und {es|-ir} sind nur {es|nosotros} und {es|vosotros} verschieden.',
     gaps: [
@@ -127,12 +127,16 @@ const exercises = [
     goal: 'Eine halbe Stunde richtig auf Spanisch sagen.',
     grammarIds: [GRAMMAR.zahlen],
     vocabIds: [vocabId('tiempo', 1), vocabId('preguntas', 4)],
-    prompt: 'Es ist 3:30 Uhr (im Deutschen: „halb vier“). Antworte auf Spanisch auf die Frage {es|¿Qué hora es?}',
+    prompt: 'Es ist 3:30 Uhr (im Deutschen: „halb vier“). Antworte auf Spanisch auf die Frage {es|¿Qué hora es?} Schreibe die Zahl als Wort, nicht als Ziffer.',
     hints: ['Nenne die volle Stunde, die schon vorbei ist, und hänge {es|y media} an.'],
     explanation: 'Im Spanischen zählt man von der vollen Stunde aus: 3:30 = {es|Son las tres y media}. Das deutsche „halb vier“ meint dieselbe Uhrzeit, wird aber von der kommenden Stunde aus gebildet.',
     answer: {
       accepted: ['Son las tres y media'],
       variants: [{ text: 'Las tres y media', note: 'Als Kurzantwort ebenfalls richtig.' }],
+      nearMisses: [
+        { text: 'Son las 3 y media', message: 'Inhaltlich richtig – schreibe die Zahl hier aber als Wort: {es|tres}.' },
+        { text: 'Las 3 y media', message: 'Inhaltlich richtig – schreibe die Zahl hier aber als Wort: {es|tres}.' },
+      ],
       knownWrong: [
         { text: 'Son las cuatro y media', message: 'Das wäre 4:30. {es|y media} wird an die schon erreichte Stunde gehängt: 3:30 = {es|las tres y media}.' },
         { text: 'Es las tres y media', message: 'Ab zwei Uhr steht {es|son las} (Mehrzahl); nur bei eins heißt es {es|es la una}.' },
@@ -144,12 +148,16 @@ const exercises = [
     goal: 'Die Sonderform bei „ein Uhr“ anwenden.',
     grammarIds: [GRAMMAR.zahlen],
     vocabIds: [vocabId('tiempo', 2), vocabId('numeros', 1)],
-    prompt: 'Es ist 1:15 Uhr. Antworte auf Spanisch auf die Frage {es|¿Qué hora es?}',
+    prompt: 'Es ist 1:15 Uhr. Antworte auf Spanisch auf die Frage {es|¿Qué hora es?} Schreibe die Zahl als Wort, nicht als Ziffer.',
     hints: ['Bei eins steht das Verb in der Einzahl.'],
     explanation: 'Bei „ein Uhr“ steht {es|es la una} (Einzahl), ab zwei Uhr {es|son las…}. Also: {es|Es la una y cuarto.}',
     answer: {
       accepted: ['Es la una y cuarto'],
       variants: [{ text: 'La una y cuarto', note: 'Als Kurzantwort ebenfalls richtig.' }],
+      nearMisses: [
+        { text: 'Es la 1 y cuarto', message: 'Inhaltlich richtig – schreibe die Zahl hier aber als Wort: {es|una}.' },
+        { text: 'La 1 y cuarto', message: 'Inhaltlich richtig – schreibe die Zahl hier aber als Wort: {es|una}.' },
+      ],
       knownWrong: [{ text: 'Son las una y cuarto', message: 'Bei eins steht die Einzahl: {es|Es la una y cuarto}.' }],
     },
   }),
@@ -224,6 +232,195 @@ const exercises = [
     ],
     explanation: 'Selbstübung ohne Aufnahme und ohne automatische Bewertung. Übe vor allem, Uhrzeiten flüssig mit {es|a las …} zu sagen.',
   }),
+  choice(L, 12, {
+    title: 'Check: Zahlen lesen',
+    goal: 'Zahlwörter unterscheiden und der richtigen Sache zuordnen.',
+    grammarIds: [GRAMMAR.zahlen],
+    vocabIds: [vocabId('numeros', 4), vocabId('numeros', 6), vocabId('numeros', 10)],
+    prompt: 'Im Satz {es|Hay cuatro sillas y seis mesas.} – wie viele Stühle gibt es?',
+    explanation: '{es|cuatro} = 4 gehört zu {es|sillas} (Stühle), {es|seis} = 6 zu {es|mesas} (Tische). Die beiden Zahlen werden nicht zusammengezählt; {es|diez} wäre 10.',
+    options: [
+      opt('a', 'Sechs', 'Falsch: {es|seis} (6) gehört zu {es|mesas}, nicht zu {es|sillas}.'),
+      opt('b', 'Vier', 'Richtig: {es|cuatro sillas} = vier Stühle.', true),
+      opt('c', 'Zehn', 'Falsch: {es|diez} (10) steht nicht im Satz; die Zahlen gehören zu verschiedenen Dingen.'),
+    ],
+  }),
+  choice(L, 13, {
+    title: 'Check: wir wohnen',
+    goal: 'Die Wir-Form eines {es|-ir}-Verbs erkennen.',
+    grammarIds: [GRAMMAR.praesens],
+    vocabIds: [vocabId('verbos', 9)],
+    prompt: 'Wie sagst du „Wir wohnen in Valencia“?',
+    explanation: 'Bei {es|-ir}-Verben endet die Wir-Form auf {es|-imos}: {es|vivir} → {es|vivimos}. Bei {es|-er}-Verben wäre es {es|-emos}, zum Beispiel {es|comemos}.',
+    options: [
+      opt('a', '{es|Vives en Valencia.}', 'Falsch: {es|vives} heißt „du wohnst“.'),
+      opt('b', '{es|Viven en Valencia.}', 'Falsch: {es|viven} heißt „sie wohnen“ – du willst „wir“ sagen.'),
+      opt('c', '{es|Vivimos en Valencia.}', 'Richtig: {es|nosotros} → {es|-imos}.', true),
+    ],
+  }),
+  gap(L, 14, {
+    title: 'Zahlen schreiben',
+    goal: 'Zahlwörter von 1 bis 12 aus Ziffern bilden.',
+    grammarIds: [GRAMMAR.zahlen],
+    vocabIds: [vocabId('numeros', 2), vocabId('numeros', 5), vocabId('numeros', 9), vocabId('numeros', 11)],
+    prompt: 'Schreibe jede Zahl als spanisches Wort.',
+    template: '2 = [[1]] · 5 = [[2]] · 9 = [[3]] · 11 = [[4]]',
+    hints: ['Die Zahlen stehen in den beiden Tabellen oben: 1–6 und 7–12.'],
+    explanation: '2 = {es|dos}, 5 = {es|cinco}, 9 = {es|nueve}, 11 = {es|once}. Die Schreibweise zählt: Tippfehler gelten hier nicht als richtig.',
+    gaps: [
+      { id: '1', answer: { accepted: ['dos'] } },
+      { id: '2', answer: { accepted: ['cinco'] } },
+      { id: '3', answer: { accepted: ['nueve'] } },
+      { id: '4', answer: { accepted: ['once'] } },
+    ],
+  }),
+];
+
+const parts: LessonPart[] = [
+  {
+    key: 'ar-verben',
+    title: 'Was tust du? Verben auf -ar',
+    purpose: 'Du sagst, was du morgens und nachmittags tust: lernen, arbeiten, sprechen.',
+    explain: [
+      { type: 'p', text: 'Spanische Verben enden im Infinitiv auf {es|-ar}, {es|-er} oder {es|-ir}. Zuerst die häufigste Gruppe, {es|-ar}: Endung weg, Personenendung an den Stamm: {es|habl-ar} → {es|hablo}.' },
+      {
+        type: 'table',
+        head: ['Person', '-ar: hablar'],
+        rows: [
+          ['ich', '{es|hablo}'],
+          ['du', '{es|hablas}'],
+          ['er / sie / Sie', '{es|habla}'],
+          ['wir', '{es|hablamos}'],
+          ['ihr', '{es|habláis}'],
+          ['sie / Sie (Mehrzahl)', '{es|hablan}'],
+        ],
+      },
+      { type: 'rule', title: 'Das Pronomen fällt meist weg', text: 'Die Endung zeigt die Person, deshalb sagst du {es|Estudio español.} statt {es|Yo estudio español.} Das Pronomen steht meist nur zur Betonung.' },
+      {
+        type: 'examples',
+        items: [
+          { es: 'Estudio español en la universidad.', de: 'Ich lerne Spanisch an der Universität.' },
+          { es: 'Por la tarde trabajo.', de: 'Nachmittags arbeite ich.', note: '{es|por la mañana} = morgens, {es|por la tarde} = nachmittags.' },
+          { es: 'Hoy no trabajo.', de: 'Heute arbeite ich nicht.', note: '{es|no} steht direkt vor der Verbform.' },
+        ],
+      },
+    ],
+    grammarIds: [GRAMMAR.praesens],
+    vocabIds: [vocabId('verbos', 4), vocabId('verbos', 5), vocabId('verbos', 6), vocabId('tiempo', 4), vocabId('tiempo', 5), vocabId('tiempo', 6), vocabId('tiempo', 7), vocabId('palabras', 6)],
+    exerciseIds: [exId(L, 3), exId(L, 5)],
+    checkCount: 0,
+  },
+  {
+    key: 'er-ir-verben',
+    title: 'Verben auf -er und -ir',
+    purpose: 'Du sagst auch, was du isst, wo du wohnst und was du schreibst.',
+    explain: [
+      { type: 'p', text: 'Die Verben auf {es|-er} und {es|-ir} sind fast gleich: Nur bei {es|nosotros} und {es|vosotros} unterscheiden sich die Endungen. Die anderen Formen sind identisch.' },
+      {
+        type: 'table',
+        head: ['Person', '-er: comer', '-ir: vivir'],
+        rows: [
+          ['ich', '{es|como}', '{es|vivo}'],
+          ['du', '{es|comes}', '{es|vives}'],
+          ['er / sie / Sie', '{es|come}', '{es|vive}'],
+          ['wir', '{es|comemos}', '{es|vivimos}'],
+          ['ihr', '{es|coméis}', '{es|vivís}'],
+          ['sie / Sie (Mehrzahl)', '{es|comen}', '{es|viven}'],
+        ],
+      },
+      {
+        type: 'examples',
+        items: [
+          { es: 'Ana vive en Valencia.', de: 'Ana wohnt in Valencia.' },
+          { es: 'Escribimos en español.', de: 'Wir schreiben auf Spanisch.' },
+        ],
+      },
+      { type: 'warn', text: 'Die Endungen von {es|vosotros} tragen einen Akzent: {es|habláis}, {es|coméis}, {es|vivís}.' },
+    ],
+    grammarIds: [GRAMMAR.praesens],
+    vocabIds: [vocabId('verbos', 7), vocabId('verbos', 8), vocabId('verbos', 9), vocabId('verbos', 10)],
+    exerciseIds: [exId(L, 4), exId(L, 13)],
+    checkCount: 1,
+  },
+  {
+    key: 'zahlen',
+    title: 'Zahlen von 1 bis 12',
+    purpose: 'Du kennst die Zahlen, die du gleich für die Uhrzeit brauchst.',
+    explain: [
+      { type: 'p', text: 'Lerne die Zahlen in zwei Hälften. Sie sind die Grundlage für die Uhrzeit im nächsten Schritt.' },
+      {
+        type: 'table',
+        caption: 'Zahlen 1–6',
+        head: ['1', '2', '3', '4', '5', '6'],
+        rows: [['{es|uno}', '{es|dos}', '{es|tres}', '{es|cuatro}', '{es|cinco}', '{es|seis}']],
+      },
+      {
+        type: 'table',
+        caption: 'Zahlen 7–12',
+        head: ['7', '8', '9', '10', '11', '12'],
+        rows: [['{es|siete}', '{es|ocho}', '{es|nueve}', '{es|diez}', '{es|once}', '{es|doce}']],
+      },
+      { type: 'warn', text: 'Bei der Uhrzeit heißt „ein Uhr“ {es|la una} (weiblich, weil {es|hora} weiblich ist), nicht {es|uno}: {es|Es la una.}' },
+    ],
+    grammarIds: [GRAMMAR.zahlen],
+    vocabIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => vocabId('numeros', n)),
+    exerciseIds: [exId(L, 14), exId(L, 12)],
+    checkCount: 1,
+  },
+  {
+    key: 'uhrzeit',
+    title: 'Die Uhrzeit',
+    purpose: 'Du fragst nach der Uhrzeit und sagst, wie spät es ist.',
+    explain: [
+      { type: 'rule', title: 'Wie spät ist es?', text: 'Gefragt wird mit {es|¿Qué hora es?} Bei „ein Uhr“ steht die Einzahl: {es|Es la una.} Ab zwei Uhr steht die Mehrzahl: {es|Son las dos.}, {es|Son las tres.}' },
+      { type: 'p', text: 'Nach der vollen Stunde: {es|y cuarto}, {es|y media}. Vor der nächsten vollen Stunde: {es|menos cuarto}.' },
+      {
+        type: 'examples',
+        items: [
+          { es: 'Es la una.', de: 'Es ist ein Uhr.' },
+          { es: 'Son las ocho y cuarto.', de: 'Es ist Viertel nach acht (8:15).' },
+          { es: 'Son las siete menos cuarto.', de: 'Es ist Viertel vor sieben (6:45).', note: 'Die kommende Stunde wird genannt.' },
+        ],
+      },
+      {
+        type: 'contrast',
+        title: 'Halb: Deutsch und Spanisch',
+        items: [
+          { es: 'Son las tres y media.', de: '3:30 = „halb vier“', note: 'Spanisch: drei Uhr und eine halbe Stunde (3 + 30 Minuten)' },
+          { es: 'Son las doce y media.', de: '12:30 = „halb eins“', note: 'nicht „halb zwölf“' },
+        ],
+      },
+      { type: 'warn', text: 'Wenn aus dem Zusammenhang nicht klar ist, ob es morgens oder abends gemeint ist, ergänzt man die Tageszeit; das üben wir später.' },
+    ],
+    grammarIds: [GRAMMAR.zahlen],
+    vocabIds: [vocabId('preguntas', 4), vocabId('tiempo', 1), vocabId('tiempo', 2), vocabId('tiempo', 3)],
+    exerciseIds: [exId(L, 6), exId(L, 7), exId(L, 9)],
+    checkCount: 0,
+  },
+  {
+    key: 'termin',
+    title: 'Sich verabreden',
+    purpose: 'Du schlägst ein Treffen vor, lehnst eine Uhrzeit ab und legst eine neue fest.',
+    explain: [
+      { type: 'rule', title: 'Zu welcher Uhrzeit?', text: 'Gefragt wird mit {es|¿A qué hora …?}, geantwortet mit {es|a las …}, bei eins mit {es|a la una}: {es|¿A qué hora quedamos? – A las ocho.}' },
+      { type: 'rule', title: 'Vorschläge mit der Wir-Form', text: 'In Fragen kann die Wir-Form etwas vorschlagen: {es|¿Quedamos a las ocho?} heißt „Treffen wir uns um acht?“. Als Aussage heißt {es|Quedamos a las ocho.} „Wir treffen uns um acht“ (abgemacht).' },
+    ],
+    grammarIds: [GRAMMAR.zahlen, GRAMMAR.fragen],
+    vocabIds: [vocabId('verbos', 11), vocabId('preguntas', 5), vocabId('palabras', 7)],
+    exerciseIds: [exId(L, 1), exId(L, 2), exId(L, 8)],
+    checkCount: 0,
+  },
+  {
+    key: 'abschluss',
+    title: 'Abschluss: einen Termin vereinbaren',
+    purpose: 'Du vereinbarst schriftlich und mündlich einen Termin, mit Uhrzeit und Ort.',
+    explain: [
+      { type: 'p', text: 'Vorschlag ({es|¿Quedamos …?}), Uhrzeit ({es|a las …}), Ablehnung mit Grund ({es|A las seis trabajo.}) und neue Uhrzeit: Das Gespräch zwischen Elena und Lukas ist dein Vorbild.' },
+    ],
+    vocabIds: [],
+    exerciseIds: [exId(L, 10), exId(L, 11)],
+    checkCount: 0,
+  },
 ];
 
 export const lesson03: Lesson = {
@@ -232,7 +429,7 @@ export const lesson03: Lesson = {
   title: 'Lernen, arbeiten und sich verabreden',
   level: 'A1',
   variety: 'es-ES',
-  revision: 1,
+  revision: 2,
   situation: 'Du liest eine Tagesübersicht und Nachrichten, in denen zwei Personen einen Termin suchen, und vereinbarst selbst ein Treffen.',
   goals: [
     'Ich kann sagen, was ich tue und wann ich es tue.',
@@ -241,13 +438,14 @@ export const lesson03: Lesson = {
   ],
   recommended: 'Lektion 1 und 2 – empfohlen: {es|ser}, Fragen, {es|hay}, {es|estar}, Plural.',
   focus: ['Regelmäßiges Präsens (-ar, -er, -ir)', 'Negation mit no', 'Zahlen 1–12 und Uhrzeit', 'Tageszeiten und Wochentag'],
-  estimatedMinutes: 55,
+  estimatedMinutes: 60,
   textId: textId(L),
   vocabIds: vocabL03.map((v) => v.id),
   grammarIds: [GRAMMAR.fragen, GRAMMAR.praesens, GRAMMAR.zahlen, GRAMMAR.hayEstar],
-  exerciseIds: exercises.map((e) => e.id),
+  parts,
+  exerciseIds: parts.flatMap((p) => p.exerciseIds),
   rights: RIGHTS,
-  review: review([], ['Lernbelastung: Zwölf Zahlen, drei Verbklassen im Präsens, Uhrzeit und Negation in einer Lektion; ob das für Lernende angemessen ist, ist noch nicht erprobt. Mögliche Entzerrung: -ir-Verben später einführen.']),
+  review: review([], ['Lernbelastung: Die Lektion ist jetzt in sechs Lernschritte gegliedert (-ar, -er/-ir, Zahlen, Uhrzeit, Verabredung, Abschluss). Die -ir-Verben bleiben in der Lektion, weil der Text {es|vive} nutzt und sich -er/-ir nur in zwei Formen unterscheiden; ob die Belastung für Lernende angemessen ist, ist noch nicht erprobt.']),
 };
 
 export const exercisesL03 = exercises;

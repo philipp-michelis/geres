@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { GrammarArticle, GrammarBlock } from '../../domain/content-types.ts';
+import type { GrammarArticle } from '../../domain/content-types.ts';
 import { stripInline } from '../../domain/inline.ts';
 import { exerciseStatus } from '../../domain/progress.ts';
 import { useAppState, useCourse } from '../../app/StoreContext.tsx';
@@ -8,6 +8,7 @@ import { EditorialNote } from '../../ui/EditorialNote.tsx';
 import { Inline } from '../../ui/Inline.tsx';
 import { PageHeader } from '../../ui/PageHeader.tsx';
 import { StatusChips } from '../../ui/StatusChips.tsx';
+import { Block } from '../../ui/GrammarBlocks.tsx';
 import { ExerciseView } from '../exercises/ExerciseView.tsx';
 
 function searchText(g: GrammarArticle): string {
@@ -44,72 +45,19 @@ export function GrammarPage() {
             <p>
               <Inline text={g.summary} />
             </p>
-            <p className="note">
-              In: {g.lessonIds.map((id, i) => {
+            <div className="link-row note">
+              <span>In:</span>
+              {g.lessonIds.map((id) => {
                 const l = index.lessonById.get(id);
-                return l ? <span key={id}>{i > 0 ? ', ' : ''}<a href={link.lesson(id, 'grammatik')}>Lektion {l.number}</a></span> : null;
+                return l ? <a key={id} href={link.lesson(id, 'grammatik')}>Lektion {l.number}</a> : null;
               })}
-            </p>
+            </div>
           </li>
         ))}
         {list.length === 0 ? <li className="note">Keine Treffer.</li> : null}
       </ul>
     </>
   );
-}
-
-function Block({ block }: { block: GrammarBlock }) {
-  switch (block.type) {
-    case 'p':
-      return <p><Inline text={block.text} /></p>;
-    case 'rule':
-      return (
-        <aside className="rule">
-          <h3>{block.title}</h3>
-          <p><Inline text={block.text} /></p>
-        </aside>
-      );
-    case 'warn':
-      return <p className="notice notice-warn" role="note"><strong>Achtung:</strong> <Inline text={block.text} /></p>;
-    case 'examples':
-    case 'contrast':
-      return (
-        <section className={block.type === 'contrast' ? 'examples contrast' : 'examples'}>
-          {block.title ? <h3>{block.title}</h3> : null}
-          <ul>
-            {block.items.map((it) => (
-              <li key={it.es}>
-                <span lang="es" className="es example-es">{it.es}</span>
-                <span className="example-de"> – {it.de}</span>
-                {it.note ? <span className="note"> ({<Inline text={it.note} />})</span> : null}
-              </li>
-            ))}
-          </ul>
-        </section>
-      );
-    case 'table':
-      return (
-        <div className="table-wrap">
-          <table className="grammar-table">
-            {block.caption ? <caption>{block.caption}</caption> : null}
-            <thead>
-              <tr>
-                {block.head.map((h, i) => (
-                  <th key={i} scope="col"><Inline text={h} /></th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {block.rows.map((row, r) => (
-                <tr key={r}>
-                  {row.map((cell, c) => (c === 0 ? <th key={c} scope="row"><Inline text={cell} /></th> : <td key={c}><Inline text={cell} /></td>))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-  }
 }
 
 export function ArticlePage({ grammarId }: { grammarId: string }) {
@@ -135,7 +83,7 @@ export function ArticlePage({ grammarId }: { grammarId: string }) {
       </div>
       <section aria-labelledby="art-lessons">
         <h2 id="art-lessons">In diesen Lektionen</h2>
-        <ul>
+        <ul className="link-list">
           {g.lessonIds.map((id) => {
             const l = index.lessonById.get(id);
             return l ? <li key={id}><a href={link.lesson(id)}>Lektion {l.number}: {l.title}</a></li> : null;

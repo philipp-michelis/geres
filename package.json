@@ -1,6 +1,6 @@
 {
   "name": "geres",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Spanisch für Deutschsprachige: digitales Lehrbuch mit Lektionen, Textarbeit, Grammatik und Vokabeltrainer",
   "type": "module",
@@ -17,6 +17,7 @@
     "test": "vitest run",
     "validate:content": "vitest run src/content",
     "e2e": "playwright test",
+    "e2e:engines": "playwright test --config=playwright.engines.config.ts",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {

@@ -4,7 +4,7 @@ import { vocab, vocabId } from '../builders.ts';
 export const vocabL02 = [
   vocab(vocabId('habitacion', 1), 2, {
     es: 'la habitación', de: 'das Zimmer', pos: 'nomen', gender: 'f', plural: 'las habitaciones',
-    acceptDe: ['zimmer', 'raum', 'der raum'], acceptEs: [],
+    acceptDe: ['zimmer'], acceptEs: [],
     example: ['La habitación es grande.', 'Das Zimmer ist groß.'],
     context: 'Wörter auf {es|-ción} sind fast immer feminin. Plural: {es|las habitaciones} (der Akzent entfällt).',
   }),

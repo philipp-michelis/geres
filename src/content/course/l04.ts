@@ -1,5 +1,5 @@
-import type { Lesson, TextDoc } from '../../domain/content-types.ts';
-import { GRAMMAR, RIGHTS, choice, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
+import type { Lesson, LessonPart, TextDoc } from '../../domain/content-types.ts';
+import { GRAMMAR, RIGHTS, choice, exId, gap, lessonId, opt, order, review, short, speak, textId, vocabId, write } from '../builders.ts';
 import { vocabL04 } from '../vocab/l04.ts';
 
 const L = 4;
@@ -165,7 +165,7 @@ const exercises = [
     skill: 'wortschatz',
     grammarIds: [GRAMMAR.zahlen, GRAMMAR.hayEstar],
     vocabIds: [vocabId('ocio', 4), vocabId('ocio', 5)],
-    prompt: 'Schreibe auf Spanisch: „Das Konzert ist am Samstag um acht.“',
+    prompt: 'Schreibe auf Spanisch: „Das Konzert ist am Samstag um acht.“ Schreibe die Uhrzeit mit Zahlwort, nicht mit Ziffer.',
     hints: ['Tag: {es|el sábado}. Uhrzeit: {es|a las ocho}. Das Verb: {es|ser}.'],
     explanation: '{es|El concierto es el sábado a las ocho.} Bei Veranstaltungen und Zeitangaben steht {es|ser} ({es|es}), nicht {es|estar}. Der Tag steht mit {es|el}, die Uhrzeit mit {es|a las}.',
     answer: {
@@ -174,6 +174,7 @@ const exercises = [
         { text: 'El concierto es a las ocho el sábado', note: 'Auch möglich: Uhrzeit vor dem Tag.' },
         { text: 'El sábado el concierto es a las ocho', note: 'Auch möglich: der Tag steht vorn.' },
       ],
+      nearMisses: [{ text: 'El concierto es el sábado a las 8', message: 'Inhaltlich richtig – schreibe die Zahl hier aber als Wort: {es|ocho}.' }],
       knownWrong: [{ text: 'El concierto está el sábado a las ocho', message: 'Für den Zeitpunkt einer Veranstaltung steht {es|ser}: {es|es}, nicht {es|está}.' }],
     },
   }),
@@ -212,7 +213,7 @@ const exercises = [
     grammarIds: [GRAMMAR.gustar],
     prompt: 'Lade laut eine Freundin oder einen Freund zu einer Veranstaltung ein. Sprich in ganzen Sätzen und schaue danach in den Mustertext.',
     role: 'Du rufst eine Freundin an und lädst sie zum Konzert im Park ein.',
-    cues: ['{es|Me gusta …. ¿Y a ti?}', '{es|El sábado hay …}', '{es|¿Quedamos a las …?}'],
+    cues: ['{es|Me gusta … ¿Y a ti?}', '{es|El sábado hay …}', '{es|¿Quedamos a las …?}'],
     sample: {
       es: 'Hola, Ana. Me gusta la música. ¿Y a ti? El sábado hay un concierto en el parque. ¿Quedamos a las ocho?',
       de: 'Hallo, Ana. Ich mag Musik. Und du? Am Samstag gibt es ein Konzert im Park. Treffen wir uns um acht?',
@@ -226,13 +227,61 @@ const exercises = [
   }),
 ];
 
+const parts: LessonPart[] = [
+  {
+    key: 'hinweise',
+    title: 'Veranstaltungshinweise lesen',
+    purpose: 'Du liest kurze Hinweise und findest Tag, Uhrzeit und Ort einer Veranstaltung.',
+    explain: [
+      { type: 'p', text: 'Lies die drei Hinweise und das Gespräch (Reiter „Text“). Am Anfang stehen Tag und Uhrzeit: {es|El sábado, a las ocho.} Das Wörtchen {es|gratis} heißt „kostenlos“.' },
+    ],
+    vocabIds: [1, 2, 3, 4, 5, 6, 7].map((n) => vocabId('ocio', n)).concat(vocabId('verbos', 13)),
+    exerciseIds: [exId(L, 1), exId(L, 2)],
+    checkCount: 0,
+  },
+  {
+    key: 'gustar',
+    title: 'Was mir gefällt: me gusta, me gustan',
+    purpose: 'Du sagst, was dir gefällt und was nicht, und fragst zurück.',
+    explain: [
+      { type: 'p', text: 'Das Spanische sagt „mögen“ andersherum: nicht „ich mag Musik“, sondern „die Musik gefällt mir“. Die gemochte **Sache** bestimmt die Verbform.' },
+      {
+        type: 'table',
+        head: ['Was gefällt?', 'Muster', 'Beispiel'],
+        rows: [
+          ['eine Sache (Einzahl)', '{es|me gusta} / {es|te gusta} + Artikel + Nomen', '{es|Me gusta la música.}'],
+          ['mehrere Sachen (Mehrzahl)', '{es|me gustan} / {es|te gustan} + Artikel + Nomen im Plural', '{es|Me gustan los parques.}'],
+          ['eine Tätigkeit', '{es|me gusta} / {es|te gusta} + Infinitiv', '{es|Me gusta bailar.}'],
+        ],
+      },
+      { type: 'rule', title: 'Verneinen, nachfragen, zustimmen', text: '{es|no} steht ganz vorn: {es|No me gusta cocinar.} Die Rückfrage heißt {es|¿Y a ti?}, die Zustimmung {es|A mí también.}' },
+    ],
+    grammarIds: [GRAMMAR.gustar],
+    vocabIds: [1, 2, 3, 4].map((n) => vocabId('gustar', n)).concat([vocabId('verbos', 12), vocabId('verbos', 14), vocabId('palabras', 8)]),
+    exerciseIds: [exId(L, 3), exId(L, 4), exId(L, 5), exId(L, 6), exId(L, 7)],
+    checkCount: 0,
+  },
+  {
+    key: 'einladung',
+    title: 'Abschluss: Veranstaltung planen und einladen',
+    purpose: 'Du nennst Tag, Uhrzeit und Ort einer Veranstaltung und lädst jemanden ein.',
+    explain: [
+      { type: 'p', text: 'Hier kommt alles zusammen: Tag und Uhrzeit ({es|el sábado, a las ocho}), Ort ({es|en el parque}) und was dir gefällt ({es|me gusta …}). Für den Zeitpunkt einer Veranstaltung steht {es|ser}: {es|El concierto es el sábado a las ocho.} Die Einladung im Gespräch zwischen Elena und Lukas ist dein Vorbild.' },
+    ],
+    grammarIds: [GRAMMAR.hayEstar],
+    vocabIds: [],
+    exerciseIds: [exId(L, 8), exId(L, 9), exId(L, 10)],
+    checkCount: 0,
+  },
+];
+
 export const lesson04: Lesson = {
   id: lessonId(L),
   number: L,
   title: 'Gemeinsam Freizeit planen',
   level: 'A1',
   variety: 'es-ES',
-  revision: 1,
+  revision: 2,
   situation: 'Du liest kurze Veranstaltungshinweise, sagst, was dir gefällt, und lädst jemanden zu einer passenden Aktivität ein.',
   goals: [
     'Ich kann sagen, was mir gefällt und was nicht.',
@@ -245,9 +294,10 @@ export const lesson04: Lesson = {
   textId: textId(L),
   vocabIds: vocabL04.map((v) => v.id),
   grammarIds: [GRAMMAR.gustar, GRAMMAR.hayEstar],
-  exerciseIds: exercises.map((e) => e.id),
+  parts,
+  exerciseIds: parts.flatMap((p) => p.exerciseIds),
   rights: RIGHTS,
-  review: review(),
+  review: review([], ['Gliederung in drei Lernschritte ohne zusätzliche Aufgaben: Lektion 4 wurde in Sitzung 02 nur gegliedert, nicht inhaltlich überarbeitet.']),
 };
 
 export const exercisesL04 = exercises;

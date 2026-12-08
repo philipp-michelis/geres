@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeCardId } from './ids.ts';
 import {
   abortSession, applyReview, currentCardId, dueCards, ensureCards, gradeOptions, isCardDue, newCard,
-  remainingCount, reviewCard, startSession, MAX_REPEATS_PER_CARD,
+  remainingCount, reviewCard, startSession, MAX_REPEATS_PER_CARD, MAX_SESSION_CARDS, MAX_QUEUE_LENGTH, MAX_LABEL_CHARS,
 } from './srs.ts';
 import { DAY, MINUTE, startOfLocalDay, type TimeContext } from './time.ts';
 
@@ -133,6 +133,22 @@ describe('Wiederholungssitzung', () => {
     expect(reviews).toBe(MAX_REPEATS_PER_CARD + 1);
     expect(session.queue).toHaveLength(MAX_REPEATS_PER_CARD + 1);
     expect(card.box).toBe(0);
+  });
+
+  it('startSession entfernt doppelte Karten und begrenzt Länge und Beschriftung (Sitzung bleibt gültig speicherbar)', () => {
+    const a = cards[0]!.cardId;
+    const b = cards[1]!.cardId;
+    expect(startSession({ id: 'd', mode: 'selection', label: 'x', cardIds: [a, b, a, b, a], t: noon }).queue).toEqual([a, b]);
+    const many = Array.from({ length: MAX_SESSION_CARDS + 50 }, (_, i) => `geres-vocab-test-${String(i + 1).padStart(3, '0')}:de-es`);
+    expect(startSession({ id: 'm', mode: 'selection', label: 'x', cardIds: many, t: noon }).queue).toHaveLength(MAX_SESSION_CARDS);
+    expect(startSession({ id: 'l', mode: 'selection', label: 'ä'.repeat(500), cardIds: [a], t: noon }).label).toHaveLength(MAX_LABEL_CHARS);
+  });
+
+  it('„erneut“ hängt nie über die Warteschlangen-Obergrenze hinaus an', () => {
+    const filler = Array.from({ length: MAX_QUEUE_LENGTH }, (_, i) => `geres-vocab-test-${String(i + 1).padStart(4, '0')}:de-es`);
+    const session = { ...start(), queue: filler, index: 0 };
+    const out = applyReview({ session, card: cards[0]!, grade: 'again', verdict: 'wrong', t: noon });
+    expect(out.session.queue).toHaveLength(MAX_QUEUE_LENGTH);
   });
 
   it('eine abgebrochene Sitzung bleibt nachvollziehbar', () => {

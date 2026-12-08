@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { course } from '../../src/content/index.ts';
 import { BASE, exerciseHash, go, openApp } from './helpers.ts';
 
 /**
@@ -53,7 +54,7 @@ test('Offline-Neustart nach bestätigter Bereitschaft – alle vier Lektionen, S
 
     // der gespeicherte Stand ist nach dem Offline-Neustart vorhanden
     await go(page, '#/mein-lernen');
-    await expect(page.getByTestId('overall-progress')).toContainText('1 von 42 Aufgaben bearbeitet');
+    await expect(page.getByTestId('overall-progress')).toContainText(`1 von ${course.exercises.length} Aufgaben bearbeitet`);
   } finally {
     await context.setOffline(false);
   }

@@ -1,10 +1,17 @@
 name: Auf GitHub Pages veröffentlichen
 
-# Bewusst NUR manuell auslösbar (Actions → «Auf GitHub Pages veröffentlichen» → Run workflow).
+# ÖFFENTLICHE VERÖFFENTLICHUNG – nur mit ausdrücklicher Freigabe der Repository-Verantwortlichen.
+# Bewusst NUR manuell auslösbar (Actions → «Auf GitHub Pages veröffentlichen» → Run workflow) und zusätzlich durch
+# eine getippte Bestätigung geschützt. Dieser Workflow wurde bisher NIE ausgeführt.
 # Voraussetzung: Repository-Einstellungen → Pages → Source: «GitHub Actions».
-# Die öffentliche Produktveröffentlichung ist erst für Sitzung 05 vorgesehen (siehe docs/ROADMAP.md).
+# Die offizielle Webbeta ist erst für Sitzung 05 vorgesehen (siehe docs/ROADMAP.md).
 on:
   workflow_dispatch:
+    inputs:
+      bestaetigung:
+        description: 'Zum Veröffentlichen genau eintippen: OEFFENTLICH-VEROEFFENTLICHEN'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,11 +23,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  freigabe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Bestätigung prüfen
+        env:
+          BESTAETIGUNG: ${{ inputs.bestaetigung }}
+        run: |
+          if [ "$BESTAETIGUNG" != "OEFFENTLICH-VEROEFFENTLICHEN" ]; then
+            echo "Keine gültige Bestätigung – es wird nichts veröffentlicht." >&2
+            exit 1
+          fi
+
+  build:
+    needs: freigabe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -30,8 +50,8 @@ jobs:
       - run: npm test
       # Basispfad /geres/ ist der Standard (GERES_BASE in vite.config.ts).
       - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -43,4 +63,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

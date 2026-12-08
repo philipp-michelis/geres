@@ -20,7 +20,7 @@ import { vocabL04 } from './vocab/l04.ts';
  * die ersten vier Lektionen sind ein A1-EINSTIEGSMODUL, kein vollständiger A1-Kurs.
  */
 export const COURSE_ID = 'geres-course-es-de';
-export const CONTENT_VERSION = '0.1.0';
+export const CONTENT_VERSION = '0.2.0';
 
 export const course: Course = {
   id: COURSE_ID,
@@ -49,6 +49,10 @@ export const course: Course = {
     {
       tokens: ['ustedes', 'día'],
       reason: 'Wörter, die ausschließlich im Grammatikartikel erklärt werden (Varietätenhinweis bzw. Genus-Ausnahme), nicht aktiv geübt.',
+    },
+    {
+      tokens: ['lunes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'],
+      reason: 'Wochentage stehen nur in der Übersichtstabelle von geres-grammar-zahlen-uhrzeit (zur Orientierung, ohne Übung); als Wörter kommen im Kurs nur martes und sábado vor. Aktive Vokabeln folgen im A1-Ausbau.',
     },
     {
       tokens: ['tu', 'si', 'mi', 'que', 'esta', 'el', 'bueno'],

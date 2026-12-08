@@ -35,7 +35,7 @@ test.describe.serial('Lernreise mit Browser-Neustart', () => {
     await expect(glossary).toContainText('ser');
     await expect(glossary).toContainText('sein');
     await glossary.getByRole('button', { name: 'Zur Wiederholung hinzufügen' }).click();
-    await expect(glossary.getByRole('button', { name: 'In der Wiederholung' })).toBeDisabled();
+    await expect(glossary.getByRole('button', { name: 'In der Wiederholung' })).toHaveAttribute('aria-disabled', 'true');
     // Spätere Lektionen tauchen im Glossar dieses Textes nicht auf.
     await expect(page.getByRole('heading', { name: 'Wörter in diesem Text' })).toBeVisible();
     await expect(page.locator('.word-list')).not.toContainText('y media');
@@ -139,7 +139,7 @@ test.describe.serial('Lernreise mit Browser-Neustart', () => {
     await page.getByLabel('Lektion').selectOption('geres-a1-l01');
     await page.getByRole('button', { name: /Alle sichtbaren auswählen/ }).click();
     await page.getByRole('button', { name: /Auswahl zur Wiederholung hinzufügen/ }).click();
-    await expect(page.getByText(/Wörter zur Wiederholung hinzugefügt|schon in der Wiederholung/)).toBeVisible();
+    await expect(page.getByText(/Gespeichert: \d+ Karten .* zur Wiederholung hinzugefügt|schon in der Wiederholung/)).toBeVisible();
     // dasselbe Wort wurde im Text schon hinzugefügt – kein Duplikat: 28 Wörter → 56 Karten
     await expect(page.getByTestId('due-count')).toHaveText('56');
 

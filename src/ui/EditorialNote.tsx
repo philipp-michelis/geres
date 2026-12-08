@@ -8,7 +8,9 @@ const LABEL: Record<Review['status'], string> = {
 
 /** Ehrlicher redaktioneller Stand: keine Prüfung durch Menschen behaupten, die nicht stattgefunden hat. */
 export function EditorialNote({ review, rights }: { review: Review; rights?: { origin: string; license: string } }) {
-  const entry = review.entries[0];
+  // Der jüngste Eintrag steht vorn; frühere Prüfungen bleiben als Verlauf sichtbar.
+  const entry = review.entries[review.entries.length - 1];
+  const earlier = review.entries.slice(0, -1);
   return (
     <details className="editorial">
       <summary>
@@ -39,6 +41,11 @@ export function EditorialNote({ review, rights }: { review: Review; rights?: { o
         ) : (
           <p>Noch nicht geprüft.</p>
         )}
+        {earlier.length > 0 ? (
+          <p className="note">
+            Frühere Prüfungen: {earlier.map((e) => e.date).join(', ')} (Protokolle im Repository unter docs/reviews).
+          </p>
+        ) : null}
         {rights ? (
           <p>
             <strong>Herkunft:</strong> {rights.origin} <strong>Rechte:</strong> {rights.license}

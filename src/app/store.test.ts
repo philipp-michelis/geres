@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { course, courseIndex } from '../content/index.ts';
+import { buildIndex } from '../content/indexes.ts';
 import { exerciseStatus } from '../domain/progress.ts';
 import { fixedClock, type Clock } from '../platform/clock.ts';
 import { openIdbRepository } from '../platform/storage/idb-repository.ts';
@@ -85,6 +86,36 @@ describe('LearningStore: gemeinsamer Lernstand', () => {
     expect(exerciseStatus(store.getState().data.exercises[0], { id: EX_WRITE, revision: 1 }).worked).toBe(true);
   });
 
+  it('Entwurf nach fachlicher Überarbeitung der Aufgabe: „bearbeitet“ wird mit dem neuen Text frisch gesetzt', async () => {
+    // unabhängig von den echten Fassungsnummern: Fassung 1 vorher, Fassung 2 mit Reset nachher
+    const withRevision = (revision: number, reset?: number) =>
+      buildIndex({
+        ...course,
+        exercises: course.exercises.map((e) => {
+          if (e.id !== EX_WRITE) return e;
+          const copy = { ...e, revision } as typeof e;
+          if (reset !== undefined) copy.resetsProgressSince = reset;
+          else delete copy.resetsProgressSince;
+          return copy;
+        }),
+      });
+    const repo = new MemoryRepository();
+    const before = new LearningStore({ repo, index: withRevision(1), clock: fixedClock(T), appVersion: '0.1.0' });
+    await before.init();
+    await before.saveDraft(EX_WRITE, 'Hola');
+    expect(exerciseStatus(before.getState().data.exercises[0], { id: EX_WRITE, revision: 1 }).worked).toBe(true);
+
+    const after = new LearningStore({ repo, index: withRevision(2, 2), clock: fixedClock(T + 1000), appVersion: '0.1.0' });
+    await after.init();
+    const meta = { id: EX_WRITE, revision: 2, resetsProgressSince: 2 };
+    expect(exerciseStatus(after.getState().known.exercises[0], meta).outdated).toBe(true);
+    await after.saveDraft(EX_WRITE, 'Hola, me llamo Lukas.');
+    const rec = after.getState().data.exercises.find((e) => e.exerciseId === EX_WRITE);
+    expect(exerciseStatus(rec, meta)).toMatchObject({ worked: true, outdated: false });
+    expect(rec?.revision).toBe(2);
+    expect(rec?.workedAt).toBe(T + 1000);
+  });
+
   it('Aufgaben-Status: bearbeitet, automatisch richtig, mit Hilfe, selbst eingeschätzt – nebeneinander', async () => {
     const store = make();
     await store.init();
@@ -158,6 +189,26 @@ describe('LearningStore: gemeinsamer Lernstand', () => {
     const sessions = store.getState().data.reviewSessions;
     expect(sessions.filter((s) => s.status === 'active')).toHaveLength(1);
     expect(sessions.filter((s) => s.status === 'aborted')).toHaveLength(1);
+  });
+
+  it('startReview: doppelte und unbekannte Karten werden entfernt, die Sitzung bleibt gültig und exportierbar', async () => {
+    const store = make();
+    await store.init();
+    await store.addToLearning(['geres-vocab-saludos-001']);
+    const ids = store.dueNow().map((c) => c.cardId);
+    const r = await store.startReview({
+      mode: 'selection',
+      label: 'x'.repeat(400),
+      cardIds: [...ids, ...ids, 'geres-vocab-saludos-999:de-es', 'geres-vocab-saludos-002:de-es'],
+    });
+    expect(r).toMatchObject({ ok: true, cards: ids.length, omitted: 0 });
+    const session = store.activeSession();
+    expect(session?.queue).toEqual(ids);
+    expect(session?.label.length).toBeLessThanOrEqual(120);
+    // nur unbekannte Karten → keine Sitzung, Zustand unverändert
+    const none = await store.startReview({ mode: 'selection', label: 'y', cardIds: ['geres-vocab-saludos-999:de-es'] });
+    expect(none).toMatchObject({ ok: false });
+    expect(store.activeSession()?.id).toBe(session?.id);
   });
 
   it('Sitzung endet nach der letzten Karte und wird als beendet protokolliert', async () => {

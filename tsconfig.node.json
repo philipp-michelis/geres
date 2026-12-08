@@ -4,5 +4,5 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "eslint.config.js", "scripts", "tests"]
+  "include": ["vite.config.ts", "playwright.config.ts", "playwright.engines.config.ts", "eslint.config.js", "scripts", "tests"]
 }

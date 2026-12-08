@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { courseIndex } from '../content/index.ts';
 import { systemClock } from '../platform/clock.ts';
 import { registerServiceWorker } from '../platform/sw.ts';
+import { installFocusGuard, installKeyboardWatch } from '../platform/viewport.ts';
 import { openIdbRepository } from '../platform/storage/idb-repository.ts';
 import { MemoryRepository } from '../platform/storage/memory-repository.ts';
 import { StorageError, type ProgressRepository } from '../platform/storage/repository.ts';
@@ -11,11 +12,13 @@ import { App } from './App.tsx';
 import { StoreProvider } from './StoreContext.tsx';
 import { LearningStore } from './store.ts';
 import { setUpdateHandler } from './updates.ts';
-import { APP_VERSION } from './version.ts';
+import { APP_VERSION, IS_PREVIEW } from './version.ts';
 import './styles.css';
 
 async function start() {
   installActiveFieldTracking();
+  installKeyboardWatch();
+  installFocusGuard();
 
   // Dauerhafter Speicher, sonst ehrlicher Notbetrieb im Arbeitsspeicher (mit Hinweis in der Oberfläche).
   let repo: ProgressRepository;
@@ -46,11 +49,14 @@ async function start() {
   );
 
   // Service Worker erst nach dem Start: eine neue Version wird nur nach Bestätigung aktiv.
-  const handle = await registerServiceWorker({
-    onOfflineReady: () => void store.markOfflineReady(APP_VERSION),
-    onUpdateReady: () => store.markUpdateReady(),
-    onError: (e) => store.markOfflineError(e instanceof Error ? e.message : 'Der Service Worker konnte nicht registriert werden.'),
-  });
+  // Einzeldatei-Vorschau (npm run build:preview): bewusst ohne Service Worker (unter file:// nicht ladbar).
+  const handle = IS_PREVIEW
+    ? { supported: false, applyUpdate: async () => undefined }
+    : await registerServiceWorker({
+        onOfflineReady: () => void store.markOfflineReady(APP_VERSION),
+        onUpdateReady: () => store.markUpdateReady(),
+        onError: (e) => store.markOfflineError(e instanceof Error ? e.message : 'Der Service Worker konnte nicht registriert werden.'),
+      });
   await store.setOfflineSupport(handle.supported);
   setUpdateHandler(handle.applyUpdate);
 }

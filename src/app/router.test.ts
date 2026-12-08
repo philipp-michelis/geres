@@ -13,6 +13,7 @@ describe('Hash-Router', () => {
     ['#/lernen/geres-a1-l01', { name: 'lesson', lessonId: 'geres-a1-l01', section: 'ziele' }],
     ['#/lernen/geres-a1-l01/text', { name: 'lesson', lessonId: 'geres-a1-l01', section: 'text' }],
     ['#/lernen/geres-a1-l01/aufgaben/geres-ex-a1-l01-003', { name: 'lesson', lessonId: 'geres-a1-l01', section: 'aufgaben', exerciseId: 'geres-ex-a1-l01-003' }],
+    ['#/lernen/geres-a1-l01/schritt/ich-du-er', { name: 'step', lessonId: 'geres-a1-l01', stepKey: 'ich-du-er' }],
     ['#/texte', { name: 'texts' }],
     ['#/texte/geres-text-a1-l02', { name: 'text', textId: 'geres-text-a1-l02' }],
     ['#/vokabeln', { name: 'vocab' }],
@@ -30,6 +31,7 @@ describe('Hash-Router', () => {
       { name: 'learn' },
       { name: 'lesson', lessonId: 'geres-a1-l03', section: 'woerter' },
       { name: 'lesson', lessonId: 'geres-a1-l03', section: 'aufgaben', exerciseId: 'geres-ex-a1-l03-004' },
+      { name: 'step', lessonId: 'geres-a1-l02', stepKey: 'hay-estar' },
       { name: 'text', textId: 'geres-text-a1-l04' },
       { name: 'review' },
       { name: 'article', grammarId: 'geres-grammar-gustar' },
@@ -42,6 +44,7 @@ describe('Hash-Router', () => {
     expect(parseRoute('#/gibt-es-nicht')).toMatchObject({ name: 'notfound' });
     expect(parseRoute('#/lernen/geres-a1-l01/unsinn')).toMatchObject({ name: 'notfound' });
     expect(parseRoute('#/mein-lernen/unsinn')).toMatchObject({ name: 'notfound' });
+    expect(parseRoute('#/lernen/geres-a1-l01/schritt')).toMatchObject({ name: 'notfound' }); // Schritt ohne Schlüssel
     expect(parseRoute('#/vokabeln/xyz')).toMatchObject({ name: 'notfound' });
     expect(parseRoute('#/lernen/%E0%A4%A')).toMatchObject({ name: 'lesson' }); // kaputte Prozentkodierung stürzt nicht ab
   });
@@ -50,5 +53,6 @@ describe('Hash-Router', () => {
     expect(link.lesson('geres-a1-l02')).toBe('#/lernen/geres-a1-l02');
     expect(link.lesson('geres-a1-l02', 'text')).toBe('#/lernen/geres-a1-l02/text');
     expect(link.mine('sicherung')).toBe('#/mein-lernen/sicherung');
+    expect(link.step('geres-a1-l01', 'wir-ihr-sie')).toBe('#/lernen/geres-a1-l01/schritt/wir-ihr-sie');
   });
 });

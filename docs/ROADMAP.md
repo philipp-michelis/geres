@@ -1,6 +1,6 @@
 # Sitzungsroadmap
 
-Stand: 30. November 2026. **Sitzung 01 ist umgesetzt und geprüft (Umfang und Grenzen siehe unten); alle übrigen Sitzungen sind offen.** Diese Roadmap ist die Arbeitsplanung für die beabsichtigte Produktentwicklung. Als erledigt gilt nur, was tatsächlich geprüft wurde.
+Stand: 8. Dezember 2026. **Sitzung 01 und Sitzung 02 sind umgesetzt (Umfang, Prüfungen und Grenzen siehe unten); alle übrigen Sitzungen sind offen.** Diese Roadmap ist die Arbeitsplanung für die beabsichtigte Produktentwicklung. Als erledigt gilt nur, was tatsächlich geprüft wurde.
 
 ## Vorgehen
 
@@ -13,8 +13,8 @@ Die zehn Sitzungen sind fachlich abgegrenzte Arbeitspakete. Besonders umfangreic
 | Sitzung | Ergebnis | Voraussetzung | Status |
 | --- | --- | --- | --- |
 | 01 | Nutzbare Webgrundlage mit vier A1-Einstiegslektionen | Planungsdokumente | **Umgesetzt**, Review ausstehend (Restarbeit siehe „Stand Sitzung 01“) |
-| 02 | Inhaltlich und technisch überprüfter Einstieg; Fehler und Bedienprobleme behoben | 01 | Offen – nächste Sitzung |
-| 03 | Systematisch erweiterter A1-Kurs mit wiederkehrenden Aufgaben und Wiederholung | 02 | Offen |
+| 02 | Inhaltlich und technisch überprüfter Einstieg; Fehler und Bedienprobleme behoben | 01 | **Umgesetzt** (KI-Prüfung, keine menschliche Fachprüfung, keine Geräte-/Screenreader-Prüfung; Restarbeit siehe „Stand Sitzung 02“) |
+| 03 | Systematisch erweiterter A1-Kurs mit wiederkehrenden Aufgaben und Wiederholung | 02 | Offen – nächste Sitzung (Planungsentwurf: [A1-Abdeckungsmatrix](A1-ABDECKUNGSMATRIX.md)) |
 | 04 | Qualifizierte Hörmaterialien und gezielte mündliche Übung im A1-Kurs | 03; Audioarbeit kann früher beginnen | Offen |
 | 05 | Persönlich erprobte, öffentlich nutzbare kostenlose Webbeta | 02–04 | Offen |
 | 06 | A2-Kurs und stabilisierte Webversion 1.0 | 05 | Offen |
@@ -54,7 +54,7 @@ Die Webbeta wartet nicht auf B1/B2 oder die mobilen Apps. Version 1.0 bezeichnet
 - Keine kuratierten Audios, keine Aussprachebewertung (Sitzung 04); Lizenzentscheidung für Code und Inhalte (vor Sitzung 05).
 - Der Kurs ist ein Einstiegsmodul mit vier Lektionen – kein vollständiger A1-Kurs.
 
-**Konkrete Aufgaben für Sitzung 02** (aus Prüfung und Tests abgeleitet): Fachprüfung und persönlicher Testdurchlauf mit Rückmeldung einholen; Belastung durch neue Formen in Lektion 1 (sieben Pronomen + `ser`) und Lektion 3 (zwölf Zahlen + drei Verbklassen) prüfen und ggf. entzerren; Tastaturbedienung des Lesetextes verbessern (viele Wortschaltflächen); Such-/Filterfunktion und gezielte Fehlerwiederholung nur dort ergänzen, wo sie den Einstieg konkret verbessert; Browser-/Gerätetests (Firefox, Safari, Android) und Screenreader-Durchlauf; `deploy-pages.yml` einmal real ausführen (Pages-Einstellungen vorausgesetzt).
+**Konkrete Aufgaben für Sitzung 02** (aus Prüfung und Tests abgeleitet; Bearbeitungsstand: siehe „Stand Sitzung 02“ unten): Fachprüfung und persönlicher Testdurchlauf mit Rückmeldung einholen; Belastung durch neue Formen in Lektion 1 (sieben Pronomen + `ser`) und Lektion 3 (zwölf Zahlen + drei Verbklassen) prüfen und ggf. entzerren; Tastaturbedienung des Lesetextes verbessern (viele Wortschaltflächen); Such-/Filterfunktion und gezielte Fehlerwiederholung nur dort ergänzen, wo sie den Einstieg konkret verbessert; Browser-/Gerätetests (Firefox, Safari, Android) und Screenreader-Durchlauf; `deploy-pages.yml` einmal real ausführen (Pages-Einstellungen vorausgesetzt).
 
 ## Sitzung 02 – Einstiegsmodul prüfen und verbessern
 
@@ -63,6 +63,33 @@ Die Webbeta wartet nicht auf B1/B2 oder die mobilen Apps. Version 1.0 bezeichnet
 **Umsetzung:** Alle vier Lektionen separat auf sprachliche Richtigkeit, eindeutige Antworten, Belastung durch neue Formen und deutsche Verständlichkeit prüfen. Reviewer und Prüfumfang festhalten; wenn keine fachkundige menschliche Prüfung verfügbar ist, verbleibende Unsicherheit ausdrücklich dokumentieren. Persönlichen Testdurchlauf durchführen, sofern Rückmeldung vorliegt; unabhängig davon bekannte technische Fehler bearbeiten. Navigation, mobile Eingabe, Zeichenhilfe, Lesefluss, Feedback und Wiederholungsplanung nach Befunden verbessern. Schlanke Anleitung zum Hinzufügen einer Lektion und automatisierte Inhaltsprüfung vervollständigen. Such-/Filterfunktionen und gezielte Fehlerwiederholung nur dort ergänzen, wo sie den Einstieg konkret verbessern.
 
 **Fertig, wenn:** Fachliche Fehler und Blocker aus der Prüfung behoben sind, Überschneidungen keine doppelten Lernstände erzeugen und ein neuer Inhalt nach dem dokumentierten Schema ergänzt werden kann. Technische Abnahme und redaktioneller Review bleiben getrennt nachweisbar.
+
+### Stand Sitzung 02 (8. Dezember 2026)
+
+Bericht mit Befunden und Prüfumfang: [sessions/02-qualification.md](sessions/02-qualification.md). Inhaltsprüfung: [reviews/S02-content-review.md](reviews/S02-content-review.md). Tatsächlich ausgeführte und nicht ausgeführte Tests: [DEVELOPMENT.md](DEVELOPMENT.md) §10.
+
+**Umgesetzt:**
+
+- **Fundament-Fehler behoben und abgesichert:** Aufgabenfassungen (`revision`/`resetsProgressSince`) werden aus den Inhalten übernommen, veraltete Fortschrittsmarken zählen nach einem Reset nicht wieder; das IndexedDB-Upgrade legt nur fehlende Speicher an (`DB_VERSION` bleibt 1, Test mit simuliertem Versionssprung); Wiederholungssitzungen haben Obergrenzen, doppelte Karten werden entfernt.
+- **Lernweg:** Lektionen sind in Lernschritte gegliedert (5/5/6/3) mit „Wozu?“, Zwischenerklärung in Portionen, Wörtern, Aufgaben und sieben neuen Kurzchecks; eigene Schritt-Route `#/lernen/<lektion>/schritt/<schlüssel>`; Kurzorientierung beim ersten Start, „Weiterlernen“ mit nächstem Schritt; klarere Rückmeldung bei Aufgaben (keine Lösung bei leerer Eingabe, markierte Antworten, Fokus auf der Rückmeldung).
+- **Inhalte L1–L4:** Befunde aus Sitzung 01 teilweise abgearbeitet, 20 weitere Befunde einer unabhängigen **KI**-Gegenprüfung bewertet (Status je Befund im S02-Protokoll); Inhaltsversion 0.2.0. **Keine** Prüfung durch Muttersprachler, Lehrkräfte oder Lernende.
+- **Textleser:** ein Tab-Stopp je Absatz (Roving-Tabindex), Pfeiltasten, Esc, Wendungen als Ganzes, Glossar seitlich bzw. als Bottom-Sheet, Wortliste, „Zur Wiederholung hinzufügen“ ohne Fokusverlust; Trefferflächen der Wörter ≥ 44 px.
+- **Vokabeltrainer:** Zähler und Start je Richtung/Lektion korrekt; Phasen neu · fällig · heute bearbeitet · später; Suche mit Beugungsformen und ohne Akzente; „Schwierige Karten üben“; Ergebnisübersicht je Karte und „Fehler nochmal üben“; Rückfrage statt stillem Abbruch einer laufenden Sitzung; Zeichenleiste und Tastaturverhalten auf schmalen Bildschirmen.
+- **Gestaltung (gezielt, kein Redesign):** Touch-Ziele, Scroll-Abstände unter Kopfzeile und Navigation, scrollbare Tabellen (Tastaturfokus), kompakter Wiederholungsstand; Sichtprüfung von 320 bis 1920 px.
+- **Tests und CI:** erweiterte Unit-, Inhalts- und Browsertests; Firefox, WebKit und WebKit mit iPhone-Emulation als zusätzliche Engine-Läufe; CI-Jobs `e2e-engines` und `testkandidat` (herunterladbares Artefakt); `deploy-pages.yml` mit Bestätigungswächter. **Nichts davon ist eine Veröffentlichung.**
+- **Planung:** [A1-Abdeckungsmatrix](A1-ABDECKUNGSMATRIX.md) als Entwurf für Sitzung 03 (kein A1-Nachweis).
+
+**Weiterhin offen (nicht als erledigt zu behandeln):**
+
+- Fachkundige Prüfung der Inhalte (Muttersprachler/Lehrkraft) und Erprobung mit Lernenden; ob die Lernbelastung der neu gegliederten Lektionen angemessen ist, ist **nicht erprobt**.
+- Prüfung auf **echten Geräten** (Smartphone/Tablet), insbesondere das Verhalten mit **echter Bildschirmtastatur** (Zeichenleiste über der Tastatur). Die Engine-Läufe (Firefox/WebKit) und die iPhone-Emulation sind automatisierte Läufe, **keine** Geräteprüfung.
+- Screenreader-Durchlauf (NVDA, VoiceOver, TalkBack); axe prüft nur einen Teil der Barrierefreiheit.
+- `deploy-pages.yml` wurde **nie ausgeführt**; Pages ist im Repository nicht eingerichtet; die Funktion des Workflows ist ungeprüft. Es gibt keine veröffentlichte Website.
+- Offline-Betrieb und Updates über längere Zeit auf echten Geräten; Erstbesuch ohne Verbindung; Vorlesehilfe mit echter lokaler spanischer Stimme.
+- Hör- und Sprechanteile (Sitzung 04); Lizenzentscheidung (vor Sitzung 05).
+- Offene Befunde im S02-Protokoll (u. a. Natürlichkeit des L1-Dialogs, `mucho gusto`/`encantado/-a`, `acceptDe` bei `quedar`/`hay`, Belastung des Schritts „hay und estar“).
+
+**Vorbereitung Sitzung 03:** Die [Abdeckungsmatrix](A1-ABDECKUNGSMATRIX.md) skizziert ca. zwölf Lektionen (Ziele, Situationen, Grammatikvoraussetzungen, Wortschatzbereiche, Wiederholungspunkte, Abhängigkeiten, offene Hör-/Sprechanteile) und listet die vor dem Schreiben zu entscheidenden Fragen (Einführung von `tener`/`ir`, Stammwechselverben, Sprachvarietät). Das Lernweg-Modell (`Lesson.parts`), die Validierung (8–14 Aufgaben je Lektion, lexikalische Progression) und der Ablauf in [AUTHORING.md](AUTHORING.md) tragen neue Lektionen ohne weiteren Umbau; vor dem Ausbau sollte – wenn möglich – die menschliche Fachprüfung der Lektionen 1–4 und ein persönlicher Testdurchlauf mit Rückmeldung stehen.
 
 ## Sitzung 03 – A1 systematisch ausbauen
 
