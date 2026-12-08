@@ -69,3 +69,69 @@ export function subscribeKeyboardInset(cb: () => void): () => void {
 }
 
 export const getKeyboardInset = (): number => inset;
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Fokus nicht unter festen Leisten
+ *
+ * `scroll-padding` (styles.css) reicht nicht in jeder Engine: Firefox scrollt beim Tabben nicht, solange das Element
+ * noch im Layout-Viewport liegt – auch wenn die untere Navigation es verdeckt (in der CI mit breiteren Systemschriften
+ * gemessen: 8 px Überlappung). Dieser Wächter misst nach dem Browser-Scrollen und korrigiert nur bei Tastaturbedienung.
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+export interface FocusRect {
+  top: number;
+  bottom: number;
+  /** Unterkante der festen/klebenden Kopfzeile (0, wenn sie nicht verdeckt). */
+  headerBottom: number;
+  /** Oberkante der festen unteren Navigation (Fensterhöhe, wenn es keine gibt). */
+  navTop: number;
+}
+
+/** Luft zwischen fokussiertem Element und Leiste in Pixeln. */
+export const FOCUS_GAP = 8;
+
+/**
+ * Wie weit (in Pixeln, positiv = nach unten) muss gescrollt werden, damit das Element nicht unter Kopfzeile oder
+ * Navigation liegt? Ist das Element höher als der freie Bereich, bleibt sein Anfang sichtbar.
+ */
+export function focusScrollDelta(r: FocusRect): number {
+  if (r.top < r.headerBottom) return Math.round(r.top - r.headerBottom - FOCUS_GAP);
+  if (r.bottom > r.navTop) {
+    const needed = r.bottom - r.navTop + FOCUS_GAP;
+    const room = r.top - (r.headerBottom + FOCUS_GAP); // so weit darf es hoch, ohne mit dem Anfang unter den Kopf zu geraten
+    return Math.round(Math.max(0, Math.min(needed, room)));
+  }
+  return 0;
+}
+
+let guardStarted = false;
+let keyboardDriven = false;
+
+function fixedBars(): { headerBottom: number; navTop: number } {
+  const header = document.querySelector('.site-header');
+  const nav = document.querySelector('.main-nav');
+  const headerBottom = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+  const navStyle = nav ? getComputedStyle(nav) : null;
+  const navTop = nav && navStyle && navStyle.position === 'fixed' && navStyle.display !== 'none' ? nav.getBoundingClientRect().top : window.innerHeight;
+  return { headerBottom, navTop };
+}
+
+/** Einmal beim Start. Wirkt nur, wenn zuletzt die Tastatur (nicht Maus/Touch) bedient wurde. */
+export function installFocusGuard(): void {
+  if (guardStarted || typeof document === 'undefined') return;
+  guardStarted = true;
+  document.addEventListener('keydown', () => { keyboardDriven = true; }, true);
+  document.addEventListener('pointerdown', () => { keyboardDriven = false; }, true);
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!keyboardDriven || !(el instanceof HTMLElement) || el === document.body) return;
+    // Erst messen, wenn der Browser sein eigenes Fokus-Scrollen beendet hat.
+    window.requestAnimationFrame(() => {
+      if (document.activeElement !== el || el.closest('.main-nav, .site-header, .skip-link, .chars-floating, .glossary-panel')) return;
+      const b = el.getBoundingClientRect();
+      const { headerBottom, navTop } = fixedBars();
+      const dy = focusScrollDelta({ top: b.top, bottom: b.bottom, headerBottom, navTop });
+      if (dy !== 0) window.scrollBy({ top: dy, behavior: 'instant' });
+    });
+  });
+}

@@ -10,7 +10,7 @@ import { createExportJson, prepareImport, replaceWithBackup, restoreSnapshot, SN
 import { openIdbRepository, IdbRepository } from './storage/idb-repository.ts';
 import { MemoryRepository } from './storage/memory-repository.ts';
 import { StorageError, type ProgressRepository, type StoredSnapshot } from './storage/repository.ts';
-import { keyboardInset, KEYBOARD_MIN_INSET } from './viewport.ts';
+import { FOCUS_GAP, focusScrollDelta, keyboardInset, KEYBOARD_MIN_INSET } from './viewport.ts';
 
 const T = 1_700_000_000_000;
 const time = { now: T, tzOffsetMin: 60 };
@@ -318,5 +318,32 @@ describe('keyboardInset', () => {
   it('ignoriert Pinch-Zoom und fehlenden Fokus', () => {
     expect(keyboardInset({ ...base, visualHeight: 400, scale: 2 })).toBe(0);
     expect(keyboardInset({ ...base, visualHeight: 400, editableFocused: false })).toBe(0);
+  });
+});
+
+describe('focusScrollDelta', () => {
+  const bars = { headerBottom: 0, navTop: 647 };
+
+  it('lässt sichtbare Elemente in Ruhe', () => {
+    expect(focusScrollDelta({ ...bars, top: 300, bottom: 344 })).toBe(0);
+    expect(focusScrollDelta({ ...bars, top: 10, bottom: 54 })).toBe(0);
+  });
+
+  it('schiebt ein von der unteren Navigation verdecktes Element nach oben (Messwert aus der CI: 611–655 bei Navigation ab 647)', () => {
+    expect(focusScrollDelta({ ...bars, top: 611, bottom: 655 })).toBe(655 - 647 + FOCUS_GAP);
+  });
+
+  it('schiebt ein vom festen Kopf verdecktes Element nach unten', () => {
+    expect(focusScrollDelta({ headerBottom: 70, navTop: 800, top: 40, bottom: 84 })).toBe(40 - 70 - FOCUS_GAP);
+  });
+
+  it('hält den Anfang eines sehr hohen Elements sichtbar', () => {
+    // Das Element ist höher als der freie Bereich: nicht so weit scrollen, dass sein Anfang unter den Kopf gerät
+    const d = focusScrollDelta({ headerBottom: 60, navTop: 600, top: 100, bottom: 900 });
+    expect(d).toBe(100 - 60 - FOCUS_GAP);
+  });
+
+  it('scrollt nie nach oben, wenn nur unten etwas verdeckt wäre, aber kein Platz ist', () => {
+    expect(focusScrollDelta({ headerBottom: 60, navTop: 600, top: 62, bottom: 700 })).toBe(0);
   });
 });

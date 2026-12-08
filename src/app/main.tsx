@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { courseIndex } from '../content/index.ts';
 import { systemClock } from '../platform/clock.ts';
 import { registerServiceWorker } from '../platform/sw.ts';
-import { installKeyboardWatch } from '../platform/viewport.ts';
+import { installFocusGuard, installKeyboardWatch } from '../platform/viewport.ts';
 import { openIdbRepository } from '../platform/storage/idb-repository.ts';
 import { MemoryRepository } from '../platform/storage/memory-repository.ts';
 import { StorageError, type ProgressRepository } from '../platform/storage/repository.ts';
@@ -18,6 +18,7 @@ import './styles.css';
 async function start() {
   installActiveFieldTracking();
   installKeyboardWatch();
+  installFocusGuard();
 
   // Dauerhafter Speicher, sonst ehrlicher Notbetrieb im Arbeitsspeicher (mit Hinweis in der Oberfläche).
   let repo: ProgressRepository;

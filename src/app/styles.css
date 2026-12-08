@@ -54,11 +54,11 @@ a:hover { color: #0f2548; }
 .skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--primary); color: var(--primary-ink); padding: 0.6rem 1rem; border-radius: 6px; text-decoration: none; }
 .skip-link:focus { top: 8px; }
 .site-header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
-.site-header-inner { max-width: 62rem; margin: 0 auto; padding: 0.4rem 1rem; display: flex; align-items: center; gap: 1.2rem; }
+.site-header-inner { max-width: 62rem; margin: 0 auto; padding: 0.4rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.2rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--primary); font-weight: 700; font-size: 1.25rem; min-height: 44px; }
 .brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--primary); color: var(--primary-ink); font-family: var(--font-read); font-style: italic; }
 .main-nav { margin-left: auto; }
-.main-nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
+.main-nav ul { display: flex; flex-wrap: wrap; gap: 0 0.25rem; list-style: none; margin: 0; padding: 0; }
 .main-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.85rem; border-radius: 8px; text-decoration: none; color: var(--ink); font-weight: 500; }
 .main-nav a:hover { background: var(--surface-alt); }
 .main-nav a[aria-current='page'] { background: var(--primary-soft); color: var(--primary); font-weight: 700; box-shadow: inset 0 -3px 0 var(--primary); }
@@ -316,7 +316,7 @@ thead th { background: var(--surface-alt); font-size: 0.9rem; }
   html { scroll-padding-top: 0.75rem; scroll-padding-bottom: calc(var(--nav-h) + 1rem + env(safe-area-inset-bottom, 0px)); }
   .site-header-inner { padding-block: 0.2rem; }
   .main-nav { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; background: var(--surface); border-top: 1px solid var(--line); z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
-  .main-nav ul { gap: 0; }
+  .main-nav ul { gap: 0; flex-wrap: nowrap; }
   .main-nav li { flex: 1; }
   .main-nav a { width: 100%; justify-content: center; text-align: center; font-size: 0.78rem; padding: 0 0.1rem; border-radius: 0; min-height: 52px; box-shadow: none; }
   .main-nav a[aria-current='page'] { box-shadow: inset 0 3px 0 var(--primary); }

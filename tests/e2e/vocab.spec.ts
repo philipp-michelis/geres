@@ -96,8 +96,10 @@ test.describe('Vokabeltrainer', () => {
     await page.getByRole('button', { name: 'Ja, beenden' }).click();
 
     await expect(page.getByTestId('review-summary')).toContainText('Gewusst: 1 · Schwer: 0 · Erneut: 1');
-    await expect(page.getByTestId('retry-list')).toContainText(p2);
-    await expect(page.getByTestId('retry-list')).not.toContainText(p1);
+    // genau vergleichen: ein Prompt kann Teil eines anderen sein (`y` in `yo`), reine Teilstring-Prüfung wäre zufallsabhängig
+    const retryItem = (prompt: string) => page.getByTestId('retry-list').getByRole('listitem').filter({ hasText: new RegExp(`^${prompt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} →`) });
+    await expect(retryItem(p2)).toHaveCount(1);
+    await expect(retryItem(p1)).toHaveCount(0);
 
     // gezielt nachüben: eine Karte
     await page.getByRole('button', { name: /Fehler nochmal üben \(1\)/ }).click();

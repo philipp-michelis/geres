@@ -63,10 +63,29 @@ async function undersizedTargets(page: Page): Promise<string[]> {
   });
 }
 
+/**
+ * Der Hinweis „Offline bereit“ erscheint erst, wenn der Service Worker installiert ist – zeitabhängig und je Engine
+ * unterschiedlich. Für einen verlässlichen Worst-Case der Kopfzeile wird er bei Bedarf wie im Original eingefügt
+ * (gefunden in der CI: mit breiterer Systemschrift lief die Kopfzeile bei 768 px um 16 px über).
+ */
+async function ensureOfflinePill(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    if (document.querySelector('.offline-pill')) return;
+    const pill = document.createElement('span');
+    pill.className = 'offline-pill';
+    pill.textContent = 'Offline bereit';
+    document.querySelector('.site-header-inner')?.append(pill);
+  });
+}
+
+/** Breite Systemschriften (wie auf CI-Runnern) und große Schrift; nicht vorhandene Schriften fallen auf die nächste zurück. */
+const WIDE_FONTS = ":root{--font-ui:'DejaVu Sans','Liberation Sans',sans-serif !important;--font-read:'DejaVu Serif','Liberation Serif',serif !important}";
+
 for (const [width, height] of VIEWPORTS) {
   test(`Viewport ${width} × ${height}: kein Überlauf, Zielgrößen, Navigation`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openApp(page);
+    await ensureOfflinePill(page);
     const problems: string[] = [];
     for (const hash of PAGES) {
       await go(page, hash);
@@ -83,6 +102,22 @@ for (const [width, height] of VIEWPORTS) {
     await expect(nav).toBeInViewport();
     for (const name of ['Lernen', 'Texte', 'Vokabeln', 'Grammatik', 'Mein Lernen']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+  });
+}
+
+for (const [label, css] of [['breite Systemschrift', WIDE_FONTS], ['Textvergrößerung 125 %', 'html{font-size:125% !important}'], ['breite Schrift und 150 %', `${WIDE_FONTS}html{font-size:150% !important}`]] as const) {
+  test(`Kein horizontaler Überlauf bei 768 und 820 px mit „Offline bereit“ – ${label}`, async ({ page }) => {
+    for (const [width, height] of [[768, 1024], [820, 1180]] as const) {
+      await page.setViewportSize({ width, height });
+      await openApp(page);
+      await page.addStyleTag({ content: css });
+      await ensureOfflinePill(page);
+      for (const hash of PAGES) {
+        await go(page, hash);
+        await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+        await noHorizontalOverflow(page, `${hash} @${width} (${label})`);
+      }
     }
   });
 }
@@ -112,14 +147,19 @@ async function scanFocus(page: Page, key: 'Tab' | 'Shift+Tab', steps: number, wi
 
 // Ohne scroll-padding liegt der Fokus beim Rückwärts-Tabben unter dem festen Kopf bzw. beim Vorwärts-Tabben unter der
 // unteren Navigation (im Entwurf nachgewiesen: 9 Treffer bei Abstand 0).
-test('Tastaturfokus liegt nie unter dem festen Kopf (ab 761 px) bzw. der unteren Navigation (bis 760 px)', async ({ page }) => {
-  for (const [width, height] of [[375, 700], [1280, 700]] as const) {
-    await page.setViewportSize({ width, height });
-    await openApp(page, '#/vokabeln');
-    const covered = await scanFocus(page, 'Tab', 40, width);
-    // von der letzten Tabellenzeile rückwärts
-    await page.locator('.vocab-table tbody tr:last-child input[type=checkbox]').focus();
-    covered.push(...(await scanFocus(page, 'Shift+Tab', 60, width)));
-    expect(covered).toEqual([]);
-  }
-});
+// Mit breiterer Systemschrift lag in Firefox ein Link 8 px unter der unteren Navigation (Fokus-Scrollen ignoriert dort
+// `scroll-padding`, solange das Element im Layout-Viewport liegt) – der Fokus-Wächter in `platform/viewport.ts` korrigiert das.
+for (const [label, css] of [['Systemschrift der Umgebung', ''], ['breite Systemschrift', WIDE_FONTS]] as const) {
+  test(`Tastaturfokus liegt nie unter dem festen Kopf (ab 761 px) bzw. der unteren Navigation (bis 760 px) – ${label}`, async ({ page }) => {
+    for (const [width, height] of [[375, 700], [1280, 700]] as const) {
+      await page.setViewportSize({ width, height });
+      await openApp(page, '#/vokabeln');
+      if (css) await page.addStyleTag({ content: css });
+      const covered = await scanFocus(page, 'Tab', 40, width);
+      // von der letzten Tabellenzeile rückwärts
+      await page.locator('.vocab-table tbody tr:last-child input[type=checkbox]').focus();
+      covered.push(...(await scanFocus(page, 'Shift+Tab', 60, width)));
+      expect(covered).toEqual([]);
+    }
+  });
+}
