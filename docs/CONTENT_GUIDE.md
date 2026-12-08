@@ -21,7 +21,7 @@ S01 liefert vier vollständige A1-Einstiegslektionen mit insgesamt **80–100 ei
 | `geres-a1-l03` | Lernen, Arbeiten und Termine besprechen; eine kurze Terminabsprache schreiben | Regelmäßiges Präsens, Negation, Uhrzeit und einfache Zeitangaben |
 | `geres-a1-l04` | Interessen vergleichen und gemeinsame Freizeit planen; eine passende Aktivität vorschlagen | Auf `me/te gusta/gustan` begrenzte Muster; bekannte Sprachmittel wiederholen |
 
-Jede Lektion enthält einen eigenen zusammenhängenden Text oder Dialog, **8–12 Übungen**, mindestens eine eigene Schreibaufgabe und eine einfache Sprech-/Selbstübung. Diese Aufgaben zählen zur Übungsmenge. Die Textlänge steigt ungefähr von **60–90 auf 100–150 Wörter**. Entscheidend bleiben Verständlichkeit und Zusammenhang.
+Jede Lektion enthält einen eigenen zusammenhängenden Text oder Dialog, **8–14 Übungen**, mindestens eine eigene Schreibaufgabe und eine einfache Sprech-/Selbstübung. Diese Aufgaben zählen zur Übungsmenge. Die Textlänge steigt ungefähr von **60–90 auf 100–150 Wörter**. Entscheidend bleiben Verständlichkeit und Zusammenhang.
 
 `ir`, `ir a + Infinitiv` sowie bisher ungelehrte reflexive und unregelmäßige Verben gehören in spätere Inhalte. Unvermeidbare Wendungen werden als Chunks erklärt und nicht stillschweigend als beherrscht vorausgesetzt. Auch attraktive Fallbeispiele dürfen die Progression nicht überfordern.
 
@@ -48,7 +48,7 @@ Eine Schreibaufgabe benennt Adressat, Zweck und benötigte Informationen. Eine S
 
 ## 4. Wiederverwendbare Inhaltsdaten
 
-Inhalte erhalten stabile, sprechende IDs, beispielsweise `geres-a1-l01`, `geres-grammar-ser`, `geres-vocab-presentarse-001` und `geres-ex-a1-l01-001`. Eine Rechtschreibkorrektur erzeugt keine neue Identität. Eine wesentlich andere Aufgabe erhält eine neue ID; Migrationen werden dokumentiert.
+Inhalte erhalten stabile, sprechende IDs, beispielsweise `geres-a1-l01`, `geres-grammar-ser`, `geres-vocab-saludos-001` und `geres-ex-a1-l01-001` (die tatsächlichen Artikel-IDs stehen in `src/content/builders.ts`). Lernschritte (`Lesson.parts`) sind **keine** eigene ID-Art: Sie werden über einen Schlüssel innerhalb der Lektion angesprochen und speichern keinen eigenen Fortschritt. Lernschritte sind **keine** eigene ID-Art: Sie werden über einen Schlüssel innerhalb der Lektion angesprochen (`Lesson.parts`) und speichern keinen eigenen Fortschritt. Eine Rechtschreibkorrektur erzeugt keine neue Identität. Eine wesentlich andere Aufgabe erhält eine neue ID; Migrationen werden dokumentiert.
 
 Jeder Inhaltsdatensatz besitzt Typ, Titel, Sprache beziehungsweise Varietät, Niveauempfehlung, Version, Quellen-/Rechteangaben und Reviewstatus. Lektionen referenzieren Texte, Vokabeleinträge, Grammatikartikel und Übungen über IDs. Referenzen müssen auflösbar und IDs eindeutig sein.
 

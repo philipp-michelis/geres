@@ -100,6 +100,19 @@ Abweichungen und Ergänzungen:
 - **Glossar:** zeigt nur Einträge der Lektion des Textes oder früherer Lektionen; Mehrwort-Wendungen erscheinen nur bei zusammenhängendem Vorkommen.
 - **Nicht umgesetzt (bewusst, spätere Sitzungen):** kuratierte Audios, Aussprachebewertung, Mobile-Gerüste, öffentliches Hosting.
 
+## 10. Umsetzungsstand Sitzung 02 (additive Änderungen, keine Brüche)
+
+Sitzung 02 hat die Architektur **nicht** umgebaut. Geändert oder ergänzt wurde nur, was in der Struktur aus §2 vorgesehen ist:
+
+- **Inhaltsmodell:** optionales `Lesson.parts` (Lernschritte) ordnet bestehende Aufgaben- und Vokabel-IDs; es erfindet keine IDs und speichert keinen eigenen Fortschritt. Die Validierung prüft Partition, Reihenfolge und lexikalische Progression der Erklärtexte.
+- **Fortschritt:** Aufgabenfassungen (`revision`, `resetsProgressSince`) werden aus den Inhalten übernommen; nach einem Reset zählen alte Marken nicht erneut. `PositionSchema`, `CardState`, Exportformat (`formatVersion 1`) und IndexedDB-Version (`DB_VERSION 1`) sind **unverändert**; das Upgrade legt nur fehlende Speicher an und ist damit für künftige Versionssprünge vorbereitet (Test mit simuliertem Versionssprung).
+- **Domäne (rein, ohne DOM/Uhr):** `vocab-stats` (Phasen neu · fällig · heute bearbeitet · später, schwierige Karten, Sitzungsergebnis je Karte, Reihenfolge ohne direkte Nachbarn derselben Vokabel, Suche mit Diakritika-Faltung), `learning-path` (Schrittstatus, nächster Schritt). Gezielte Wiederholungen nutzen den vorhandenen Sitzungsmodus `selection` – es gibt **kein** zweites Wiederholungssystem und weiterhin keinen FSRS.
+- **Router:** additive Route `#/lernen/<lektion>/schritt/<schlüssel>`; bestehende Adressen bleiben gültig. Eine Schritt-Seite setzt keine Position.
+- **Oberfläche:** Textleser mit einem Tab-Stopp je Absatz (Roving-Tabindex) und Glossar als Seitenleiste bzw. Bottom-Sheet; `ScrollRegion` für scrollbare Tabellen; Zeichenleiste und Tastaturabstand über `src/platform/viewport.ts` (`visualViewport`, nur dort Browserzugriff).
+- **Build/CI:** `playwright.engines.config.ts` (Firefox, WebKit, iPhone-Emulation), CI-Jobs `e2e-engines` und `testkandidat` (Artefakt, keine Veröffentlichung), `deploy-pages.yml` mit Bestätigungswächter (nie ausgeführt).
+
+Weiterhin **nicht** umgesetzt: Hörmaterial, Aussprachebewertung, Mobile-Gerüste, öffentliches Hosting. Die Bildschirmtastatur-Behandlung ist nur automatisiert geprüft, **nicht** auf echten Geräten.
+
 ## Technische Quellen
 
 - [Vite: statisches Deployment](https://vite.dev/guide/static-deploy)

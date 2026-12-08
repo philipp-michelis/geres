@@ -1,6 +1,6 @@
 name: Auf GitHub Pages veröffentlichen
 
-# ÖFFENTLICHE VERÖFFENTLICHUNG – nur mit ausdrücklicher Freigabe der Projektinhaberin bzw. des Projektinhabers.
+# ÖFFENTLICHE VERÖFFENTLICHUNG – nur mit ausdrücklicher Freigabe der Repository-Verantwortlichen.
 # Bewusst NUR manuell auslösbar (Actions → «Auf GitHub Pages veröffentlichen» → Run workflow) und zusätzlich durch
 # eine getippte Bestätigung geschützt. Dieser Workflow wurde bisher NIE ausgeführt.
 # Voraussetzung: Repository-Einstellungen → Pages → Source: «GitHub Actions».
